@@ -1,0 +1,67 @@
+[
+  {
+    "id": "TRF-ZONE-1",
+    "junctionName": "Income Tax Circle & Ashram Road Signals",
+    "area": "Ashram Road / Navrangpura",
+    "location": { "lat": 23.0407, "lng": 72.5696 },
+    "congestionLevel": "heavy",
+    "delayMinutes": 6,
+    "signalCount": 3,
+    "alternativeAvailable": true,
+    "alternativeRoadName": "Sabarmati Riverfront West Express Corridor",
+    "alternativeBypassWaypoint": { "lat": 23.0398, "lng": 72.5748 },
+    "timeSavedMinutes": 4
+  },
+  {
+    "id": "TRF-ZONE-2",
+    "junctionName": "Shivranjani & Nehrunagar Cross Road",
+    "area": "Satellite / Vastrapur",
+    "location": { "lat": 23.0252, "lng": 72.5364 },
+    "congestionLevel": "heavy",
+    "delayMinutes": 7,
+    "signalCount": 4,
+    "alternativeAvailable": true,
+    "alternativeRoadName": "132 Ft Ring Road Flyover Bypass",
+    "alternativeBypassWaypoint": { "lat": 23.0315, "lng": 72.5301 },
+    "timeSavedMinutes": 5
+  },
+  {
+    "id": "TRF-ZONE-3",
+    "junctionName": "Kalupur Railway Station & Relief Road",
+    "area": "Kalupur / Old City",
+    "location": { "lat": 23.0268, "lng": 72.6012 },
+    "congestionLevel": "heavy",
+    "delayMinutes": 9,
+    "signalCount": 5,
+    "alternativeAvailable": false,
+    "alternativeRoadName": "",
+    "alternativeBypassWaypoint": { "lat": 23.0268, "lng": 72.6012 },
+    "timeSavedMinutes": 0
+  },
+  {
+    "id": "TRF-ZONE-4",
+    "junctionName": "Pakwan / Iscon SG Highway Signal",
+    "area": "SG Highway / Thaltej",
+    "location": { "lat": 23.0392, "lng": 72.5112 },
+    "congestionLevel": "moderate",
+    "delayMinutes": 4,
+    "signalCount": 2,
+    "alternativeAvailable": true,
+    "alternativeRoadName": "Sindhu Bhavan Parallel Service Lane",
+    "alternativeBypassWaypoint": { "lat": 23.0412, "lng": 72.5048 },
+    "timeSavedMinutes": 3
+  },
+  {
+    "id": "TRF-ZONE-5",
+    "junctionName": "Subhash Bridge & RTO Circle",
+    "area": "Sabarmati / Asarwa",
+    "location": { "lat": 23.0678, "lng": 72.5805 },
+    "congestionLevel": "moderate",
+    "delayMinutes": 5,
+    "signalCount": 2,
+    "alternativeAvailable": true,
+    "alternativeRoadName": "Riverfront East Arterial Road",
+    "alternativeBypassWaypoint": { "lat": 23.0615, "lng": 72.5889 },
+    "timeSavedMinutes": 3
+  }
+]

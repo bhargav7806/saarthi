@@ -1,0 +1,19 @@
+# Dependencies & Build
+node_modules/
+.next/
+out/
+dist/
+
+# Secrets & Environment
+.env
+.env*.local
+
+# Runtime Logs & Recorded Call Audio Uploads
+*.log
+npm-debug.log*
+uploads/recordings/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/

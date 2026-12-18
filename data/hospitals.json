@@ -1,0 +1,521 @@
+[
+  {
+    "id": "AMD-HOSP-001",
+    "name": "Civil Hospital Ahmedabad (Asarwa)",
+    "capabilitiesText": "Level 1 Trauma, Multi-Specialty, Burn Unit, Cardiac, ICU, Emergency 24/7",
+    "capabilities": [
+      "level 1 trauma",
+      "multi-specialty",
+      "burn unit",
+      "cardiac",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Haripura, Asarwa, Ahmedabad, Gujarat 380016",
+    "location": {
+      "lat": 23.05285,
+      "lng": 72.60295
+    }
+  },
+  {
+    "id": "AMD-HOSP-002",
+    "name": "SVP Institute of Medical Sciences & Research",
+    "capabilitiesText": "Multi-Specialty, Trauma, Neuro, Cardiac, ICU, NICU, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "trauma",
+      "neuro",
+      "cardiac",
+      "icu",
+      "nicu",
+      "emergency 24/7"
+    ],
+    "areaName": "Ellisbridge, Ashram Road, Ahmedabad, Gujarat 380006",
+    "location": {
+      "lat": 23.0205,
+      "lng": 72.57193
+    }
+  },
+  {
+    "id": "AMD-HOSP-003",
+    "name": "Zydus Hospitals",
+    "capabilitiesText": "Multi-Specialty, Cardiac, Oncology, Transplant, ICU, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "cardiac",
+      "oncology",
+      "transplant",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Zydus Hospitals Road, Thaltej, SG Highway, Ahmedabad, Gujarat 380054",
+    "location": {
+      "lat": 23.0588,
+      "lng": 72.5172
+    }
+  },
+  {
+    "id": "AMD-HOSP-004",
+    "name": "CIMS Hospital (Marengo CIMS)",
+    "capabilitiesText": "Cardiac Care, Transplant, Trauma, Oncology, ICU, NICU, Emergency 24/7",
+    "capabilities": [
+      "cardiac care",
+      "transplant",
+      "trauma",
+      "oncology",
+      "icu",
+      "nicu",
+      "emergency 24/7"
+    ],
+    "areaName": "Science City Road, Sola, Ahmedabad, Gujarat 380060",
+    "location": {
+      "lat": 23.0764,
+      "lng": 72.5021
+    }
+  },
+  {
+    "id": "AMD-HOSP-005",
+    "name": "Sterling Hospital",
+    "capabilitiesText": "Multi-Specialty, Cardiac, Neuro, Trauma, ICU, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "cardiac",
+      "neuro",
+      "trauma",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Sterling Hospital Road, Memnagar, Ahmedabad, Gujarat 380052",
+    "location": {
+      "lat": 23.05238,
+      "lng": 72.53372
+    }
+  },
+  {
+    "id": "AMD-HOSP-006",
+    "name": "Shalby Multi-Specialty Hospital",
+    "capabilitiesText": "Orthopedics, Joint Replacement, Cardiac, Trauma, ICU, Emergency 24/7",
+    "capabilities": [
+      "orthopedics",
+      "joint replacement",
+      "cardiac",
+      "trauma",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Opp. Karnavati Club, SG Highway, Satellite, Ahmedabad, Gujarat 380015",
+    "location": {
+      "lat": 23.0145,
+      "lng": 72.5059
+    }
+  },
+  {
+    "id": "AMD-HOSP-007",
+    "name": "Apollo Hospitals International Limited",
+    "capabilitiesText": "Multi-Specialty, Cardiac, Neuro, Transplant, Oncology, ICU, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "cardiac",
+      "neuro",
+      "transplant",
+      "oncology",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Plot No. 1A, Bhat GIDC Estate, Nr. Indira Bridge, Gandhinagar/Ahmedabad, Gujarat 382428",
+    "location": {
+      "lat": 23.1066,
+      "lng": 72.6251
+    }
+  },
+  {
+    "id": "AMD-HOSP-008",
+    "name": "Apollo Hospitals City Center",
+    "capabilitiesText": "Multi-Specialty, Emergency, Cardiac, ICU, Diagnostics",
+    "capabilities": [
+      "multi-specialty",
+      "emergency",
+      "cardiac",
+      "icu",
+      "diagnostics"
+    ],
+    "areaName": "1, Tulsi Baug Society, Nr. Parimal Garden, Ellisbridge, Ahmedabad, Gujarat 380006",
+    "location": {
+      "lat": 23.0195,
+      "lng": 72.5599
+    }
+  },
+  {
+    "id": "AMD-HOSP-009",
+    "name": "KD Hospital (Kusum Dhirajlal)",
+    "capabilitiesText": "Multi-Specialty, Cardiac, Oncology, Robotic Surgery, Trauma, ICU, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "cardiac",
+      "oncology",
+      "robotic surgery",
+      "trauma",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Vaishnodevi Circle, SG Highway, Ahmedabad, Gujarat 382421",
+    "location": {
+      "lat": 23.1361,
+      "lng": 72.5446
+    }
+  },
+  {
+    "id": "AMD-HOSP-010",
+    "name": "SAL Hospital & Medical Institute",
+    "capabilitiesText": "Multi-Specialty, Cardiac, Neuro, Trauma, ICU, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "cardiac",
+      "neuro",
+      "trauma",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Opp. Doordarshan Kendra, Drive-In Road, Thaltej, Ahmedabad, Gujarat 380054",
+    "location": {
+      "lat": 23.0487,
+      "lng": 72.5236
+    }
+  },
+  {
+    "id": "AMD-HOSP-011",
+    "name": "L.G. General Hospital (AMC)",
+    "capabilitiesText": "Multi-Specialty, Trauma, General Surgery, ICU, Maternity, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "trauma",
+      "general surgery",
+      "icu",
+      "maternity",
+      "emergency 24/7"
+    ],
+    "areaName": "Maninagar, Ahmedabad, Gujarat 380008",
+    "location": {
+      "lat": 22.9968,
+      "lng": 72.6033
+    }
+  },
+  {
+    "id": "AMD-HOSP-012",
+    "name": "Shardaben General Hospital (AMC)",
+    "capabilitiesText": "General Medicine, Surgery, Maternity, Pediatrics, Emergency 24/7",
+    "capabilities": [
+      "general medicine",
+      "surgery",
+      "maternity",
+      "pediatrics",
+      "emergency 24/7"
+    ],
+    "areaName": "Saraspur, Ahmedabad, Gujarat 380018",
+    "location": {
+      "lat": 23.0332,
+      "lng": 72.6164
+    }
+  },
+  {
+    "id": "AMD-HOSP-013",
+    "name": "Sola Civil Hospital (GMERS)",
+    "capabilitiesText": "Multi-Specialty, Trauma, General Medicine, ICU, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "trauma",
+      "general medicine",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "SG Highway, Sola, Ahmedabad, Gujarat 380060",
+    "location": {
+      "lat": 23.0734,
+      "lng": 72.5284
+    }
+  },
+  {
+    "id": "AMD-HOSP-014",
+    "name": "Rajasthan Hospital (GRMI)",
+    "capabilitiesText": "Multi-Specialty, Cardiac, Orthopedics, ICU, Dialysis, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "cardiac",
+      "orthopedics",
+      "icu",
+      "dialysis",
+      "emergency 24/7"
+    ],
+    "areaName": "Camp Road, Shahibaug, Ahmedabad, Gujarat 380004",
+    "location": {
+      "lat": 23.0537,
+      "lng": 72.5912
+    }
+  },
+  {
+    "id": "AMD-HOSP-015",
+    "name": "Dr. Jivraj Mehta Smarak Health Foundation",
+    "capabilitiesText": "General Medicine, Surgery, Orthopedics, ICU, Emergency 24/7",
+    "capabilities": [
+      "general medicine",
+      "surgery",
+      "orthopedics",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Dr. Jivraj Mehta Marg, Vasna, Ahmedabad, Gujarat 380007",
+    "location": {
+      "lat": 23.0056,
+      "lng": 72.5449
+    }
+  },
+  {
+    "id": "AMD-HOSP-016",
+    "name": "HCG Hospitals",
+    "capabilitiesText": "Oncology, Cardiac, Multi-Specialty, ICU, Emergency 24/7",
+    "capabilities": [
+      "oncology",
+      "cardiac",
+      "multi-specialty",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Mithakhali Six Roads, Ellisbridge, Ahmedabad, Gujarat 380006",
+    "location": {
+      "lat": 23.0289,
+      "lng": 72.5594
+    }
+  },
+  {
+    "id": "AMD-HOSP-017",
+    "name": "Narayana Multispeciality Hospital",
+    "capabilitiesText": "Cardiac Care, Renal Sciences, Neuro, Trauma, ICU, Emergency 24/7",
+    "capabilities": [
+      "cardiac care",
+      "renal sciences",
+      "neuro",
+      "trauma",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Rakhial Cross Road, Rakhial, Ahmedabad, Gujarat 380023",
+    "location": {
+      "lat": 23.0218,
+      "lng": 72.6335
+    }
+  },
+  {
+    "id": "AMD-HOSP-018",
+    "name": "GCS Medical College, Hospital & Research Centre",
+    "capabilitiesText": "Multi-Specialty, Trauma, ICU, NICU, Diagnostics, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "trauma",
+      "icu",
+      "nicu",
+      "diagnostics",
+      "emergency 24/7"
+    ],
+    "areaName": "Opp. DRM Office, Nr. Chamunda Bridge, Naroda Road, Ahmedabad, Gujarat 380025",
+    "location": {
+      "lat": 23.0543,
+      "lng": 72.6202
+    }
+  },
+  {
+    "id": "AMD-HOSP-019",
+    "name": "Lifeline Multispecialty Hospital",
+    "capabilitiesText": "Orthopedics, Trauma, General Surgery, ICU, Emergency 24/7",
+    "capabilities": [
+      "orthopedics",
+      "trauma",
+      "general surgery",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Gota, SG Highway, Ahmedabad, Gujarat 382481",
+    "location": {
+      "lat": 23.1021,
+      "lng": 72.5398
+    }
+  },
+  {
+    "id": "AMD-HOSP-020",
+    "name": "Saraswati Multispeciality Hospital",
+    "capabilitiesText": "Multi-Specialty, ICU, Trauma, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "icu",
+      "trauma",
+      "emergency 24/7"
+    ],
+    "areaName": "Bopal, Ahmedabad, Gujarat 380058",
+    "location": {
+      "lat": 23.0338,
+      "lng": 72.4633
+    }
+  },
+  {
+    "id": "AMD-HOSP-021",
+    "name": "AIMS Hospital",
+    "capabilitiesText": "Multi-Specialty, Cardiac, Neuro, ICU, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "cardiac",
+      "neuro",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "P.N. House, Opp. Jethabhai Park, Narayannagar Road, Paldi, Ahmedabad, Gujarat 380007",
+    "location": {
+      "lat": 23.01305,
+      "lng": 72.56252
+    }
+  },
+  {
+    "id": "AMD-HOSP-022",
+    "name": "Navneet Memorial Hospital",
+    "capabilitiesText": "General Medicine, Surgery, Orthopedics, Maternity, Emergency",
+    "capabilities": [
+      "general medicine",
+      "surgery",
+      "orthopedics",
+      "maternity",
+      "emergency"
+    ],
+    "areaName": "Opp. Navrangpura Telephone Exchange, Navrangpura, Ahmedabad, Gujarat 380006",
+    "location": {
+      "lat": 23.03654,
+      "lng": 72.56114
+    }
+  },
+  {
+    "id": "AMD-HOSP-023",
+    "name": "Karnavati Superspeciality Hospital",
+    "capabilitiesText": "Multi-Specialty, Cardiac, ICU, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "cardiac",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Ghatlodia, Ahmedabad, Gujarat 380061",
+    "location": {
+      "lat": 23.0638,
+      "lng": 72.5432
+    }
+  },
+  {
+    "id": "AMD-HOSP-024",
+    "name": "Tapan Hospital",
+    "capabilitiesText": "Multi-Specialty, Trauma, ICU, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "trauma",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Satellite Road, Satellite, Ahmedabad, Gujarat 380015",
+    "location": {
+      "lat": 23.0285,
+      "lng": 72.5213
+    }
+  },
+  {
+    "id": "AMD-HOSP-025",
+    "name": "Kakadia Hospital",
+    "capabilitiesText": "Multi-Specialty, Maternity, Orthopedics, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "maternity",
+      "orthopedics",
+      "emergency 24/7"
+    ],
+    "areaName": "Bapunagar, Ahmedabad, Gujarat 380024",
+    "location": {
+      "lat": 23.0401,
+      "lng": 72.6345
+    }
+  },
+  {
+    "id": "AMD-HOSP-026",
+    "name": "BAPS Yogiji Maharaj Hospital",
+    "capabilitiesText": "Multi-Specialty, Diagnostics, Dialysis, ICU, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "diagnostics",
+      "dialysis",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Shahibaug, Ahmedabad, Gujarat 380004",
+    "location": {
+      "lat": 23.0504,
+      "lng": 72.5879
+    }
+  },
+  {
+    "id": "AMD-HOSP-027",
+    "name": "Global Hospital",
+    "capabilitiesText": "Multi-Specialty, Orthopedics, Trauma, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "orthopedics",
+      "trauma",
+      "emergency 24/7"
+    ],
+    "areaName": "Maninagar, Ahmedabad, Gujarat 380008",
+    "location": {
+      "lat": 22.9995,
+      "lng": 72.6001
+    }
+  },
+  {
+    "id": "AMD-HOSP-028",
+    "name": "Sanjivani Super Speciality Hospital",
+    "capabilitiesText": "Multi-Specialty, ICU, Cardiology, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "icu",
+      "cardiology",
+      "emergency 24/7"
+    ],
+    "areaName": "Vastrapur, Ahmedabad, Gujarat 380015",
+    "location": {
+      "lat": 23.0372,
+      "lng": 72.5276
+    }
+  },
+  {
+    "id": "AMD-HOSP-029",
+    "name": "Saviour Hospital",
+    "capabilitiesText": "Multi-Specialty, Critical Care, Dialysis, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "critical care",
+      "dialysis",
+      "emergency 24/7"
+    ],
+    "areaName": "Navrangpura, Ahmedabad, Gujarat 380009",
+    "location": {
+      "lat": 23.0389,
+      "lng": 72.5631
+    }
+  },
+  {
+    "id": "AMD-HOSP-030",
+    "name": "SMS Multi-Speciality Hospital",
+    "capabilitiesText": "Multi-Specialty, Trauma, ICU, Emergency 24/7",
+    "capabilities": [
+      "multi-specialty",
+      "trauma",
+      "icu",
+      "emergency 24/7"
+    ],
+    "areaName": "Visat-Gandhinagar Highway, Chandkheda, Ahmedabad, Gujarat 382424",
+    "location": {
+      "lat": 23.1098,
+      "lng": 72.5867
+    }
+  }
+]

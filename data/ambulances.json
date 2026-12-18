@@ -1,0 +1,1752 @@
+[
+  {
+    "id": "AMD-AMB-001",
+    "callSign": "AMD-AMB-001",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0436,
+      "lng": 72.5612
+    },
+    "areaName": "Navrangpura (Near Stadium Circle)",
+    "contact": "+91 98250 00101",
+    "baseEtaLabel": "6 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-002",
+    "callSign": "AMD-AMB-002",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0588,
+      "lng": 72.5172
+    },
+    "areaName": "Thaltej (Near Zydus Hospital)",
+    "contact": "+91 98250 00102",
+    "baseEtaLabel": "6 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-003",
+    "callSign": "AMD-AMB-003",
+    "type": "BLS",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0734,
+      "lng": 72.5284
+    },
+    "areaName": "SG Highway (Near Sola Civil Hospital)",
+    "contact": "+91 98250 00103",
+    "baseEtaLabel": "24 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-004",
+    "callSign": "AMD-AMB-004",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.0258,
+      "lng": 72.5292
+    },
+    "areaName": "Satellite (Near Jodhpur Cross Road)",
+    "contact": "+91 98250 00104",
+    "baseEtaLabel": "8 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-005",
+    "callSign": "AMD-AMB-005",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0529,
+      "lng": 72.603
+    },
+    "areaName": "Asarwa (Near Civil Hospital)",
+    "contact": "+91 98250 00105",
+    "baseEtaLabel": "12 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-006",
+    "callSign": "AMD-AMB-006",
+    "type": "NICU/Pediatric",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0205,
+      "lng": 72.5719
+    },
+    "areaName": "Ellis Bridge (Near SVP Hospital)",
+    "contact": "+91 98250 00106",
+    "baseEtaLabel": "16 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-007",
+    "callSign": "AMD-AMB-007",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 22.9968,
+      "lng": 72.6033
+    },
+    "areaName": "Maninagar (Near LG Hospital)",
+    "contact": "+91 98250 00107",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-008",
+    "callSign": "AMD-AMB-008",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0764,
+      "lng": 72.5021
+    },
+    "areaName": "Science City (Near CIMS Hospital)",
+    "contact": "+91 98250 00108",
+    "baseEtaLabel": "6 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-009",
+    "callSign": "AMD-AMB-009",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 23.0524,
+      "lng": 72.5337
+    },
+    "areaName": "Memnagar (Near Sterling Hospital)",
+    "contact": "+91 98250 00109",
+    "baseEtaLabel": "4 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-010",
+    "callSign": "AMD-AMB-010",
+    "type": "MFR",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0418,
+      "lng": 72.5152
+    },
+    "areaName": "Bodakdev (Near Judges Bungalow)",
+    "contact": "+91 98250 00110",
+    "baseEtaLabel": "23 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-011",
+    "callSign": "AMD-AMB-011",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0124,
+      "lng": 72.5106
+    },
+    "areaName": "Prahlad Nagar (Near Prahlad Nagar Garden)",
+    "contact": "+91 98250 00111",
+    "baseEtaLabel": "12 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-012",
+    "callSign": "AMD-AMB-012",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 23.0389,
+      "lng": 72.5291
+    },
+    "areaName": "Vastrapur (Near Vastrapur Lake)",
+    "contact": "+91 98250 00112",
+    "baseEtaLabel": "8 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-013",
+    "callSign": "AMD-AMB-013",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0289,
+      "lng": 72.473
+    },
+    "areaName": "Bopal (Near South Bopal Cross Road)",
+    "contact": "+91 98250 00113",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-014",
+    "callSign": "AMD-AMB-014",
+    "type": "ALS",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0991,
+      "lng": 72.5413
+    },
+    "areaName": "Gota (Near Gota Chokdi)",
+    "contact": "+91 98250 00114",
+    "baseEtaLabel": "20 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-015",
+    "callSign": "AMD-AMB-015",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.1118,
+      "lng": 72.596
+    },
+    "areaName": "Chandkheda (Near ONGC Circle)",
+    "contact": "+91 98250 00115",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-016",
+    "callSign": "AMD-AMB-016",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.0774,
+      "lng": 72.5836
+    },
+    "areaName": "Sabarmati (Near Sabarmati Railway Station)",
+    "contact": "+91 98250 00116",
+    "baseEtaLabel": "5 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-017",
+    "callSign": "AMD-AMB-017",
+    "type": "PTV",
+    "status": "Maintenance",
+    "location": {
+      "lat": 23.0138,
+      "lng": 72.5635
+    },
+    "areaName": "Paldi (Near Paldi Cross Road)",
+    "contact": "+91 98250 00117",
+    "baseEtaLabel": "Unavailable",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-018",
+    "callSign": "AMD-AMB-018",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0056,
+      "lng": 72.5449
+    },
+    "areaName": "Vasna (Near Jivraj Mehta Hospital)",
+    "contact": "+91 98250 00118",
+    "baseEtaLabel": "4 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-019",
+    "callSign": "AMD-AMB-019",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0638,
+      "lng": 72.6461
+    },
+    "areaName": "Naroda (Near Naroda Patiya)",
+    "contact": "+91 98250 00119",
+    "baseEtaLabel": "9 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-020",
+    "callSign": "AMD-AMB-020",
+    "type": "BLS",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0468,
+      "lng": 72.6713
+    },
+    "areaName": "Nikol (Near Nikol Gam)",
+    "contact": "+91 98250 00120",
+    "baseEtaLabel": "20 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-021",
+    "callSign": "AMD-AMB-021",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 22.9998,
+      "lng": 72.6626
+    },
+    "areaName": "Vastral (Near Vastral Metro Station)",
+    "contact": "+91 98250 00121",
+    "baseEtaLabel": "9 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-022",
+    "callSign": "AMD-AMB-022",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 23.0398,
+      "lng": 72.6318
+    },
+    "areaName": "Bapunagar (Near Bapunagar Cross Road)",
+    "contact": "+91 98250 00122",
+    "baseEtaLabel": "14 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-023",
+    "callSign": "AMD-AMB-023",
+    "type": "BLS",
+    "status": "Maintenance",
+    "location": {
+      "lat": 23.0672,
+      "lng": 72.5469
+    },
+    "areaName": "Ghatlodia (Near KK Nagar)",
+    "contact": "+91 98250 00123",
+    "baseEtaLabel": "Unavailable",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-024",
+    "callSign": "AMD-AMB-024",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.0917,
+      "lng": 72.5975
+    },
+    "areaName": "Motera (Near Narendra Modi Stadium)",
+    "contact": "+91 98250 00124",
+    "baseEtaLabel": "12 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-025",
+    "callSign": "AMD-AMB-025",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0816,
+      "lng": 72.5535
+    },
+    "areaName": "Chandlodia (Near New SG Road)",
+    "contact": "+91 98250 00125",
+    "baseEtaLabel": "8 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-026",
+    "callSign": "AMD-AMB-026",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0762,
+      "lng": 72.5734
+    },
+    "areaName": "Ranip (Near Ranip Bus Terminal)",
+    "contact": "+91 98250 00126",
+    "baseEtaLabel": "5 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-027",
+    "callSign": "AMD-AMB-027",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0585,
+      "lng": 72.5594
+    },
+    "areaName": "Naranpura (Near Ankur Cross Road)",
+    "contact": "+91 98250 00127",
+    "baseEtaLabel": "5 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-028",
+    "callSign": "AMD-AMB-028",
+    "type": "MFR",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0439,
+      "lng": 72.5698
+    },
+    "areaName": "Usmanpura (Near Usmanpura Garden)",
+    "contact": "+91 98250 00128",
+    "baseEtaLabel": "27 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-029",
+    "callSign": "AMD-AMB-029",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 23.0219,
+      "lng": 72.5494
+    },
+    "areaName": "Ambawadi (Near CN Vidyalaya)",
+    "contact": "+91 98250 00129",
+    "baseEtaLabel": "12 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-030",
+    "callSign": "AMD-AMB-030",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0332,
+      "lng": 72.5624
+    },
+    "areaName": "CG Road (Near Navrangpura Municipal Market)",
+    "contact": "+91 98250 00130",
+    "baseEtaLabel": "8 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-031",
+    "callSign": "AMD-AMB-031",
+    "type": "ALS",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0407,
+      "lng": 72.5696
+    },
+    "areaName": "Ashram Road (Near Income Tax Circle)",
+    "contact": "+91 98250 00131",
+    "baseEtaLabel": "22 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-032",
+    "callSign": "AMD-AMB-032",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0265,
+      "lng": 72.5597
+    },
+    "areaName": "Law Garden (Near NCC Ground)",
+    "contact": "+91 98250 00132",
+    "baseEtaLabel": "10 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-033",
+    "callSign": "AMD-AMB-033",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.0279,
+      "lng": 72.5464
+    },
+    "areaName": "Gulbai Tekra (Near Panjrapole Cross Road)",
+    "contact": "+91 98250 00133",
+    "baseEtaLabel": "14 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-034",
+    "callSign": "AMD-AMB-034",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 23.0493,
+      "lng": 72.5327
+    },
+    "areaName": "Drive-In Road (Near Himalaya Mall)",
+    "contact": "+91 98250 00134",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-035",
+    "callSign": "AMD-AMB-035",
+    "type": "NICU/Pediatric",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0496,
+      "lng": 72.5349
+    },
+    "areaName": "Gurukul (Near Sterling Hospital Road)",
+    "contact": "+91 98250 00135",
+    "baseEtaLabel": "26 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-036",
+    "callSign": "AMD-AMB-036",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0825,
+      "lng": 72.5236
+    },
+    "areaName": "Sola (Near Bhagwat Vidyapith)",
+    "contact": "+91 98250 00136",
+    "baseEtaLabel": "11 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-037",
+    "callSign": "AMD-AMB-037",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0598,
+      "lng": 72.5023
+    },
+    "areaName": "Hebatpur (Near Hebatpur Cross Road)",
+    "contact": "+91 98250 00137",
+    "baseEtaLabel": "13 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-038",
+    "callSign": "AMD-AMB-038",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.0592,
+      "lng": 72.4735
+    },
+    "areaName": "Shilaj (Near Shilaj Circle)",
+    "contact": "+91 98250 00138",
+    "baseEtaLabel": "9 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-039",
+    "callSign": "AMD-AMB-039",
+    "type": "PTV",
+    "status": "Maintenance",
+    "location": {
+      "lat": 23.0281,
+      "lng": 72.4876
+    },
+    "areaName": "Ambli (Near Ambli-Bopal Road)",
+    "contact": "+91 98250 00139",
+    "baseEtaLabel": "Unavailable",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-040",
+    "callSign": "AMD-AMB-040",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0039,
+      "lng": 72.4673
+    },
+    "areaName": "Shela (Near Club O7)",
+    "contact": "+91 98250 00140",
+    "baseEtaLabel": "13 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-041",
+    "callSign": "AMD-AMB-041",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0169,
+      "lng": 72.4674
+    },
+    "areaName": "South Bopal (Near Gala Gymkhana Road)",
+    "contact": "+91 98250 00141",
+    "baseEtaLabel": "9 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-042",
+    "callSign": "AMD-AMB-042",
+    "type": "BLS",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0372,
+      "lng": 72.4547
+    },
+    "areaName": "Ghuma (Near Ghuma Gam)",
+    "contact": "+91 98250 00142",
+    "baseEtaLabel": "23 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-043",
+    "callSign": "AMD-AMB-043",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 22.9998,
+      "lng": 72.5026
+    },
+    "areaName": "Makarba (Near Torrent Power Substation)",
+    "contact": "+91 98250 00143",
+    "baseEtaLabel": "6 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-044",
+    "callSign": "AMD-AMB-044",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 22.9912,
+      "lng": 72.5015
+    },
+    "areaName": "Sarkhej (Near Sarkhej Roza)",
+    "contact": "+91 98250 00144",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-045",
+    "callSign": "AMD-AMB-045",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 22.9993,
+      "lng": 72.5245
+    },
+    "areaName": "Juhapura (Near Sonal Cinema Cross Road)",
+    "contact": "+91 98250 00145",
+    "baseEtaLabel": "11 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-046",
+    "callSign": "AMD-AMB-046",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0035,
+      "lng": 72.5204
+    },
+    "areaName": "Vejalpur (Near Vejalpur Police Station)",
+    "contact": "+91 98250 00146",
+    "baseEtaLabel": "6 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-047",
+    "callSign": "AMD-AMB-047",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0067,
+      "lng": 72.5305
+    },
+    "areaName": "Jivraj Park (Near Jivraj Cross Road)",
+    "contact": "+91 98250 00147",
+    "baseEtaLabel": "13 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-048",
+    "callSign": "AMD-AMB-048",
+    "type": "MFR",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0148,
+      "lng": 72.5318
+    },
+    "areaName": "Shyamal (Near Shyamal Cross Road)",
+    "contact": "+91 98250 00148",
+    "baseEtaLabel": "20 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-049",
+    "callSign": "AMD-AMB-049",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 23.0252,
+      "lng": 72.5364
+    },
+    "areaName": "Shivranjani (Near Shivranjani Cross Road)",
+    "contact": "+91 98250 00149",
+    "baseEtaLabel": "6 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-050",
+    "callSign": "AMD-AMB-050",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0238,
+      "lng": 72.5419
+    },
+    "areaName": "Nehru Nagar (Near Nehru Nagar Circle)",
+    "contact": "+91 98250 00150",
+    "baseEtaLabel": "13 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-051",
+    "callSign": "AMD-AMB-051",
+    "type": "ALS",
+    "status": "Maintenance",
+    "location": {
+      "lat": 23.0273,
+      "lng": 72.5228
+    },
+    "areaName": "Jodhpur (Near Star Bazaar)",
+    "contact": "+91 98250 00151",
+    "baseEtaLabel": "Unavailable",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-052",
+    "callSign": "AMD-AMB-052",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0271,
+      "lng": 72.5071
+    },
+    "areaName": "Iscon (Near Iscon Cross Road)",
+    "contact": "+91 98250 00152",
+    "baseEtaLabel": "5 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-053",
+    "callSign": "AMD-AMB-053",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.0402,
+      "lng": 72.5029
+    },
+    "areaName": "Sindhu Bhavan Road (Near SBR Social)",
+    "contact": "+91 98250 00153",
+    "baseEtaLabel": "10 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-054",
+    "callSign": "AMD-AMB-054",
+    "type": "PTV",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.1361,
+      "lng": 72.5446
+    },
+    "areaName": "Vaishnodevi Circle (Near Adani Shantigram Road)",
+    "contact": "+91 98250 00154",
+    "baseEtaLabel": "21 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-055",
+    "callSign": "AMD-AMB-055",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.1232,
+      "lng": 72.5674
+    },
+    "areaName": "Tragad (Near Tragad Underpass)",
+    "contact": "+91 98250 00155",
+    "baseEtaLabel": "11 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-056",
+    "callSign": "AMD-AMB-056",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.1128,
+      "lng": 72.5432
+    },
+    "areaName": "Jagatpur (Near Godrej Garden City)",
+    "contact": "+91 98250 00156",
+    "baseEtaLabel": "9 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-057",
+    "callSign": "AMD-AMB-057",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0908,
+      "lng": 72.5625
+    },
+    "areaName": "New Ranip (Near Chenpur Road)",
+    "contact": "+91 98250 00157",
+    "baseEtaLabel": "10 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-058",
+    "callSign": "AMD-AMB-058",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.0938,
+      "lng": 72.5786
+    },
+    "areaName": "Kali (Near Kali Gam)",
+    "contact": "+91 98250 00158",
+    "baseEtaLabel": "11 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-059",
+    "callSign": "AMD-AMB-059",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 23.0942,
+      "lng": 72.5924
+    },
+    "areaName": "Sabarmati (Near Visat Circle)",
+    "contact": "+91 98250 00159",
+    "baseEtaLabel": "4 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-060",
+    "callSign": "AMD-AMB-060",
+    "type": "NICU/Pediatric",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.1135,
+      "lng": 72.6075
+    },
+    "areaName": "Motera (Near Tapovan Circle)",
+    "contact": "+91 98250 00160",
+    "baseEtaLabel": "19 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-061",
+    "callSign": "AMD-AMB-061",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.1068,
+      "lng": 72.6152
+    },
+    "areaName": "Koteshwar (Near Koteshwar Mahadev Temple)",
+    "contact": "+91 98250 00161",
+    "baseEtaLabel": "8 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-062",
+    "callSign": "AMD-AMB-062",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.1066,
+      "lng": 72.6251
+    },
+    "areaName": "Bhat (Near Apollo Hospital)",
+    "contact": "+91 98250 00162",
+    "baseEtaLabel": "6 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-063",
+    "callSign": "AMD-AMB-063",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.0734,
+      "lng": 72.6266
+    },
+    "areaName": "Hansol (Near Sardar Vallabhbhai Patel Airport)",
+    "contact": "+91 98250 00163",
+    "baseEtaLabel": "5 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-064",
+    "callSign": "AMD-AMB-064",
+    "type": "PTV",
+    "status": "Maintenance",
+    "location": {
+      "lat": 23.0815,
+      "lng": 72.6331
+    },
+    "areaName": "Sardarnagar (Near Indira Bridge)",
+    "contact": "+91 98250 00164",
+    "baseEtaLabel": "Unavailable",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-065",
+    "callSign": "AMD-AMB-065",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0739,
+      "lng": 72.6462
+    },
+    "areaName": "Noblenagar (Near Kubernagar)",
+    "contact": "+91 98250 00165",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-066",
+    "callSign": "AMD-AMB-066",
+    "type": "ALS",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0584,
+      "lng": 72.6104
+    },
+    "areaName": "Meghani Nagar (Near Civil Hospital Campus)",
+    "contact": "+91 98250 00166",
+    "baseEtaLabel": "19 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-067",
+    "callSign": "AMD-AMB-067",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0537,
+      "lng": 72.5912
+    },
+    "areaName": "Shahibaug (Near Rajasthan Hospital)",
+    "contact": "+91 98250 00167",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-068",
+    "callSign": "AMD-AMB-068",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.0589,
+      "lng": 72.5968
+    },
+    "areaName": "Duffnala (Near Cantonment Area)",
+    "contact": "+91 98250 00168",
+    "baseEtaLabel": "13 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-069",
+    "callSign": "AMD-AMB-069",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 23.0358,
+      "lng": 72.5944
+    },
+    "areaName": "Dariapur (Near Prem Darwaja)",
+    "contact": "+91 98250 00169",
+    "baseEtaLabel": "14 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-070",
+    "callSign": "AMD-AMB-070",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0268,
+      "lng": 72.6012
+    },
+    "areaName": "Kalupur (Near Ahmedabad Junction Railway Station)",
+    "contact": "+91 98250 00170",
+    "baseEtaLabel": "11 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-071",
+    "callSign": "AMD-AMB-071",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0361,
+      "lng": 72.5824
+    },
+    "areaName": "Shahpur (Near Shahpur Darwaja)",
+    "contact": "+91 98250 00171",
+    "baseEtaLabel": "8 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-072",
+    "callSign": "AMD-AMB-072",
+    "type": "BLS",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0298,
+      "lng": 72.5778
+    },
+    "areaName": "Khanpur (Near Riverfront Park)",
+    "contact": "+91 98250 00172",
+    "baseEtaLabel": "22 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-073",
+    "callSign": "AMD-AMB-073",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.0265,
+      "lng": 72.5811
+    },
+    "areaName": "Lal Darwaja (Near AMTS Bus Stand)",
+    "contact": "+91 98250 00173",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-074",
+    "callSign": "AMD-AMB-074",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 23.0247,
+      "lng": 72.5841
+    },
+    "areaName": "Bhadra (Near Teen Darwaja)",
+    "contact": "+91 98250 00174",
+    "baseEtaLabel": "6 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-075",
+    "callSign": "AMD-AMB-075",
+    "type": "NICU/Pediatric",
+    "status": "Maintenance",
+    "location": {
+      "lat": 23.0112,
+      "lng": 72.5826
+    },
+    "areaName": "Jamalpur (Near Jamalpur Flower Market)",
+    "contact": "+91 98250 00175",
+    "baseEtaLabel": "Unavailable",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-076",
+    "callSign": "AMD-AMB-076",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0175,
+      "lng": 72.5948
+    },
+    "areaName": "Raipur (Near Raipur Chakla)",
+    "contact": "+91 98250 00176",
+    "baseEtaLabel": "8 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-077",
+    "callSign": "AMD-AMB-077",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0221,
+      "lng": 72.5934
+    },
+    "areaName": "Khadia (Near Golwad)",
+    "contact": "+91 98250 00177",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-078",
+    "callSign": "AMD-AMB-078",
+    "type": "MFR",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0209,
+      "lng": 72.6022
+    },
+    "areaName": "Sarangpur (Near Sarangpur Water Tank)",
+    "contact": "+91 98250 00178",
+    "baseEtaLabel": "28 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-079",
+    "callSign": "AMD-AMB-079",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 23.0218,
+      "lng": 72.6174
+    },
+    "areaName": "Gomtipur (Near Gomtipur Police Station)",
+    "contact": "+91 98250 00179",
+    "baseEtaLabel": "14 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-080",
+    "callSign": "AMD-AMB-080",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0218,
+      "lng": 72.6335
+    },
+    "areaName": "Rakhial (Near Rakhial Cross Road)",
+    "contact": "+91 98250 00180",
+    "baseEtaLabel": "5 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-081",
+    "callSign": "AMD-AMB-081",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0332,
+      "lng": 72.6164
+    },
+    "areaName": "Saraspur (Near Shardaben Hospital)",
+    "contact": "+91 98250 00181",
+    "baseEtaLabel": "10 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-082",
+    "callSign": "AMD-AMB-082",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0401,
+      "lng": 72.6345
+    },
+    "areaName": "Bapunagar (Near Kakadia Hospital)",
+    "contact": "+91 98250 00182",
+    "baseEtaLabel": "11 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-083",
+    "callSign": "AMD-AMB-083",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.0475,
+      "lng": 72.6428
+    },
+    "areaName": "India Colony (Near Thakkarbapanagar)",
+    "contact": "+91 98250 00183",
+    "baseEtaLabel": "4 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-084",
+    "callSign": "AMD-AMB-084",
+    "type": "PTV",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0631,
+      "lng": 72.6421
+    },
+    "areaName": "Krishnanagar (Near Ankur Chokdi)",
+    "contact": "+91 98250 00184",
+    "baseEtaLabel": "19 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-085",
+    "callSign": "AMD-AMB-085",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0595,
+      "lng": 72.6358
+    },
+    "areaName": "Saijpur Bogha (Near Naroda Road)",
+    "contact": "+91 98250 00185",
+    "baseEtaLabel": "5 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-086",
+    "callSign": "AMD-AMB-086",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0668,
+      "lng": 72.6624
+    },
+    "areaName": "Nava Naroda (Near Haridarshan Cross Road)",
+    "contact": "+91 98250 00186",
+    "baseEtaLabel": "6 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-087",
+    "callSign": "AMD-AMB-087",
+    "type": "BLS",
+    "status": "Maintenance",
+    "location": {
+      "lat": 23.0398,
+      "lng": 72.6815
+    },
+    "areaName": "Kathwada (Near Kathwada GIDC)",
+    "contact": "+91 98250 00187",
+    "baseEtaLabel": "Unavailable",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-088",
+    "callSign": "AMD-AMB-088",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.0235,
+      "lng": 72.6712
+    },
+    "areaName": "Odhav (Near Odhav Ring Road Circle)",
+    "contact": "+91 98250 00188",
+    "baseEtaLabel": "8 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-089",
+    "callSign": "AMD-AMB-089",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 23.0258,
+      "lng": 72.6478
+    },
+    "areaName": "Viratnagar (Near Viratnagar Cross Road)",
+    "contact": "+91 98250 00189",
+    "baseEtaLabel": "8 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-090",
+    "callSign": "AMD-AMB-090",
+    "type": "NICU/Pediatric",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0059,
+      "lng": 72.6324
+    },
+    "areaName": "Amraiwadi (Near Metro Station)",
+    "contact": "+91 98250 00190",
+    "baseEtaLabel": "22 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-091",
+    "callSign": "AMD-AMB-091",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0038,
+      "lng": 72.6184
+    },
+    "areaName": "Khokhra (Near Khokhra Circle)",
+    "contact": "+91 98250 00191",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-092",
+    "callSign": "AMD-AMB-092",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0031,
+      "lng": 72.6258
+    },
+    "areaName": "Hatkeshwar (Near Hatkeshwar Mahadev)",
+    "contact": "+91 98250 00192",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-093",
+    "callSign": "AMD-AMB-093",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 22.9968,
+      "lng": 72.6378
+    },
+    "areaName": "CTM (Near CTM Express Highway)",
+    "contact": "+91 98250 00193",
+    "baseEtaLabel": "10 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-094",
+    "callSign": "AMD-AMB-094",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 22.9895,
+      "lng": 72.6628
+    },
+    "areaName": "Ramol (Near Ramol Toll Plaza)",
+    "contact": "+91 98250 00194",
+    "baseEtaLabel": "6 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-095",
+    "callSign": "AMD-AMB-095",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 22.9685,
+      "lng": 72.6428
+    },
+    "areaName": "Vinzol (Near Vinzol Crossing)",
+    "contact": "+91 98250 00195",
+    "baseEtaLabel": "5 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-096",
+    "callSign": "AMD-AMB-096",
+    "type": "ALS",
+    "status": "On Duty",
+    "location": {
+      "lat": 22.9642,
+      "lng": 72.6215
+    },
+    "areaName": "Vatva (Near Vatva GIDC Phase 1)",
+    "contact": "+91 98250 00196",
+    "baseEtaLabel": "26 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-097",
+    "callSign": "AMD-AMB-097",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 22.9678,
+      "lng": 72.5912
+    },
+    "areaName": "Narol (Near Narol Circle)",
+    "contact": "+91 98250 00197",
+    "baseEtaLabel": "14 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-098",
+    "callSign": "AMD-AMB-098",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 22.9772,
+      "lng": 72.5985
+    },
+    "areaName": "Isanpur (Near Isanpur Cross Road)",
+    "contact": "+91 98250 00198",
+    "baseEtaLabel": "12 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-099",
+    "callSign": "AMD-AMB-099",
+    "type": "PTV",
+    "status": "Maintenance",
+    "location": {
+      "lat": 22.9815,
+      "lng": 72.6095
+    },
+    "areaName": "Ghodasar (Near Cadila Bridge)",
+    "contact": "+91 98250 00199",
+    "baseEtaLabel": "Unavailable",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-100",
+    "callSign": "AMD-AMB-100",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 22.9942,
+      "lng": 72.5842
+    },
+    "areaName": "Danilimda (Near Danilimda Cross Road)",
+    "contact": "+91 98250 00200",
+    "baseEtaLabel": "6 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-101",
+    "callSign": "AMD-AMB-101",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 22.9998,
+      "lng": 72.5735
+    },
+    "areaName": "Behrampura (Near Calico Mills)",
+    "contact": "+91 98250 00201",
+    "baseEtaLabel": "13 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-102",
+    "callSign": "AMD-AMB-102",
+    "type": "BLS",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0064,
+      "lng": 72.6012
+    },
+    "areaName": "Kankaria (Near Kankaria Lake Gate 1)",
+    "contact": "+91 98250 00202",
+    "baseEtaLabel": "27 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-103",
+    "callSign": "AMD-AMB-103",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 22.9918,
+      "lng": 72.5885
+    },
+    "areaName": "Shah Alam (Near Shah Alam Tolnaka)",
+    "contact": "+91 98250 00203",
+    "baseEtaLabel": "8 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-104",
+    "callSign": "AMD-AMB-104",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 22.9412,
+      "lng": 72.5784
+    },
+    "areaName": "Lambha (Near Lambha Gam)",
+    "contact": "+91 98250 00204",
+    "baseEtaLabel": "8 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-105",
+    "callSign": "AMD-AMB-105",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 22.9218,
+      "lng": 72.5945
+    },
+    "areaName": "Aslali (Near Aslali Circle)",
+    "contact": "+91 98250 00205",
+    "baseEtaLabel": "12 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-106",
+    "callSign": "AMD-AMB-106",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 22.9675,
+      "lng": 72.4924
+    },
+    "areaName": "Sanathal (Near Sanathal Cross Road)",
+    "contact": "+91 98250 00206",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-107",
+    "callSign": "AMD-AMB-107",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 22.9185,
+      "lng": 72.4425
+    },
+    "areaName": "Changodar (Near Changodar Industrial Area)",
+    "contact": "+91 98250 00207",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-108",
+    "callSign": "AMD-AMB-108",
+    "type": "MFR",
+    "status": "On Duty",
+    "location": {
+      "lat": 22.9452,
+      "lng": 72.4685
+    },
+    "areaName": "Bavla Road (Near Sarkhej-Bavla Highway)",
+    "contact": "+91 98250 00208",
+    "baseEtaLabel": "16 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-109",
+    "callSign": "AMD-AMB-109",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 22.9875,
+      "lng": 72.4812
+    },
+    "areaName": "Sanand Cross Road (Near SP Ring Road)",
+    "contact": "+91 98250 00209",
+    "baseEtaLabel": "13 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-110",
+    "callSign": "AMD-AMB-110",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0085,
+      "lng": 72.4421
+    },
+    "areaName": "Telav (Near Telav Gam)",
+    "contact": "+91 98250 00210",
+    "baseEtaLabel": "9 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-111",
+    "callSign": "AMD-AMB-111",
+    "type": "ALS",
+    "status": "Maintenance",
+    "location": {
+      "lat": 23.0312,
+      "lng": 72.4485
+    },
+    "areaName": "Manipura (Near Bopal Ring Road)",
+    "contact": "+91 98250 00211",
+    "baseEtaLabel": "Unavailable",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-112",
+    "callSign": "AMD-AMB-112",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.1285,
+      "lng": 72.5442
+    },
+    "areaName": "Chharodi (Near Nirma University)",
+    "contact": "+91 98250 00212",
+    "baseEtaLabel": "7 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-113",
+    "callSign": "AMD-AMB-113",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.1085,
+      "lng": 72.5024
+    },
+    "areaName": "Ognaj (Near Ognaj Circle)",
+    "contact": "+91 98250 00213",
+    "baseEtaLabel": "10 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-114",
+    "callSign": "AMD-AMB-114",
+    "type": "PTV",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0815,
+      "lng": 72.4885
+    },
+    "areaName": "Bhadaj (Near Bhadaj Circle)",
+    "contact": "+91 98250 00214",
+    "baseEtaLabel": "25 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-115",
+    "callSign": "AMD-AMB-115",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0635,
+      "lng": 72.5365
+    },
+    "areaName": "Sola Road (Near Parul Society)",
+    "contact": "+91 98250 00215",
+    "baseEtaLabel": "9 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-116",
+    "callSign": "AMD-AMB-116",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0685,
+      "lng": 72.5612
+    },
+    "areaName": "Nirnay Nagar (Near Nirnay Nagar Underpass)",
+    "contact": "+91 98250 00216",
+    "baseEtaLabel": "5 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-117",
+    "callSign": "AMD-AMB-117",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0612,
+      "lng": 72.5724
+    },
+    "areaName": "Vadaj (Near Bhimjipura)",
+    "contact": "+91 98250 00217",
+    "baseEtaLabel": "6 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-118",
+    "callSign": "AMD-AMB-118",
+    "type": "MFR",
+    "status": "Available",
+    "location": {
+      "lat": 23.0652,
+      "lng": 72.5685
+    },
+    "areaName": "Nava Vadaj (Near Akhbarnagar Circle)",
+    "contact": "+91 98250 00218",
+    "baseEtaLabel": "4 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-119",
+    "callSign": "AMD-AMB-119",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 23.0678,
+      "lng": 72.5805
+    },
+    "areaName": "Subhash Bridge (Near RTO Circle)",
+    "contact": "+91 98250 00219",
+    "baseEtaLabel": "10 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-120",
+    "callSign": "AMD-AMB-120",
+    "type": "NICU/Pediatric",
+    "status": "On Duty",
+    "location": {
+      "lat": 23.0468,
+      "lng": 72.5855
+    },
+    "areaName": "Dudheshwar (Near Dudheshwar Water Works)",
+    "contact": "+91 98250 00220",
+    "baseEtaLabel": "19 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-121",
+    "callSign": "AMD-AMB-121",
+    "type": "ALS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0412,
+      "lng": 72.5912
+    },
+    "areaName": "Madhupura (Near Delhi Darwaja)",
+    "contact": "+91 98250 00221",
+    "baseEtaLabel": "13 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-122",
+    "callSign": "AMD-AMB-122",
+    "type": "BLS",
+    "status": "Available",
+    "location": {
+      "lat": 23.0315,
+      "lng": 72.5835
+    },
+    "areaName": "Mirzapur (Near Civil Court)",
+    "contact": "+91 98250 00222",
+    "baseEtaLabel": "14 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-123",
+    "callSign": "AMD-AMB-123",
+    "type": "MFR",
+    "status": "Maintenance",
+    "location": {
+      "lat": 23.0258,
+      "lng": 72.5912
+    },
+    "areaName": "Relief Road (Near Zakaria Masjid)",
+    "contact": "+91 98250 00223",
+    "baseEtaLabel": "Unavailable",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-124",
+    "callSign": "AMD-AMB-124",
+    "type": "PTV",
+    "status": "Available",
+    "location": {
+      "lat": 23.0158,
+      "lng": 72.5912
+    },
+    "areaName": "Astodia (Near Astodia Darwaja)",
+    "contact": "+91 98250 00224",
+    "baseEtaLabel": "13 mins",
+    "speedKmh": 42
+  },
+  {
+    "id": "AMD-AMB-125",
+    "callSign": "AMD-AMB-125",
+    "type": "NICU/Pediatric",
+    "status": "Available",
+    "location": {
+      "lat": 23.0124,
+      "lng": 72.5688
+    },
+    "areaName": "Paldi (Near NID Campus)",
+    "contact": "+91 98250 00225",
+    "baseEtaLabel": "9 mins",
+    "speedKmh": 42
+  }
+]
