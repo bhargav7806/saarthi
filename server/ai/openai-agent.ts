@@ -226,6 +226,11 @@ function fallbackExtractTriage(transcript: string): ExtractedTriage {
   const countMatch = text.match(/(\d+)\s*(people|person|patient|log|jan|vyakti)/);
   const patientCount = countMatch ? Math.max(1, Number(countMatch[1])) : 1;
 
+  // Extract any spoken place phrase first (works for ANY neighborhood, not just hardcoded ones)
+  const phraseMatch = transcript.match(
+    /(?:near|at|in|on|opposite|opp\.?|paase|ke paas|mein)\s+([A-Za-z0-9\s,'-]{3,45}?)(?=\s+(?:and|with|where|there|\d+|patient|people|please|is|has|are)\b|[,.!?]|$)/i
+  );
+
   const landmarks: Array<{ keys: string[]; label: string }> = [
     { keys: ["navrangpura", "stadium circle", "cg road"], label: "Navrangpura, Ahmedabad" },
     { keys: ["vastrapur"], label: "Vastrapur Lake, Ahmedabad" },
@@ -243,7 +248,11 @@ function fallbackExtractTriage(transcript: string): ExtractedTriage {
   ];
 
   const found = landmarks.find((l) => l.keys.some((k) => text.includes(k)));
-  const locationText = found ? found.label : "Navrangpura, Ahmedabad";
+  const locationText = found
+    ? found.label
+    : phraseMatch?.[1]?.trim()
+    ? `${phraseMatch[1].trim()}, Ahmedabad`
+    : "Navrangpura, Ahmedabad";
 
   let languageDetected = "English";
   if (/paase|chalu|moklo|che\b|tamne/.test(text)) languageDetected = "Gujarati";

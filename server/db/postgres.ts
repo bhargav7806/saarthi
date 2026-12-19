@@ -1,35 +1,45 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Pool } from "pg";
-import type { Ambulance, CallLog, Hospital } from "../../shared/types";
+import type {
+  Ambulance,
+  AmbulanceStatus,
+  AmbulanceType,
+  CallLog,
+  Hospital,
+} from "../../shared/types";
 import { ensureEnvLoaded } from "../env";
 
 let pool: Pool | null = null;
 let pgConnected = false;
 
+/**
+ * Matches user's exact PostgreSQL schema from ahmedabad_fleet_hospitals_postgres.sql
+ * plus saarthi_call_logs for call history and stored audio recordings.
+ */
 const SCHEMA_SQL = `
-CREATE TABLE IF NOT EXISTS saarthi_ambulances (
-  id TEXT PRIMARY KEY,
-  call_sign TEXT NOT NULL,
-  type TEXT NOT NULL,
-  status TEXT NOT NULL,
-  lat DOUBLE PRECISION NOT NULL,
-  lng DOUBLE PRECISION NOT NULL,
-  area_name TEXT NOT NULL,
-  contact TEXT NOT NULL DEFAULT '',
-  base_eta_label TEXT NOT NULL DEFAULT '',
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+CREATE TABLE IF NOT EXISTS hospitals (
+  hospital_id VARCHAR(20) PRIMARY KEY,
+  hospital_name VARCHAR(255) NOT NULL,
+  capabilities TEXT,
+  location TEXT,
+  latitude DOUBLE PRECISION NOT NULL,
+  longitude DOUBLE PRECISION NOT NULL,
+  aws_coordinates VARCHAR(50),
+  eta VARCHAR(50),
+  distance DOUBLE PRECISION
 );
 
-CREATE TABLE IF NOT EXISTS saarthi_hospitals (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  capabilities_text TEXT NOT NULL,
-  capabilities JSONB NOT NULL DEFAULT '[]'::jsonb,
-  area_name TEXT NOT NULL,
-  lat DOUBLE PRECISION NOT NULL,
-  lng DOUBLE PRECISION NOT NULL,
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+CREATE TABLE IF NOT EXISTS ambulances (
+  ambulance_id VARCHAR(20) PRIMARY KEY,
+  location TEXT,
+  latitude DOUBLE PRECISION NOT NULL,
+  longitude DOUBLE PRECISION NOT NULL,
+  aws_coordinates VARCHAR(50),
+  ambulance_type VARCHAR(50),
+  availability VARCHAR(50),
+  eta VARCHAR(50),
+  contact VARCHAR(50)
 );
 
 CREATE TABLE IF NOT EXISTS saarthi_call_logs (
@@ -66,7 +76,7 @@ export async function initPostgres(): Promise<boolean> {
     pool = new Pool({ connectionString: dbUrl });
     await pool.query(SCHEMA_SQL);
     pgConnected = true;
-    console.log("[PostgreSQL] Connected and schema verified.");
+    console.log("[PostgreSQL] Connected and schema verified (ambulances, hospitals, saarthi_call_logs).");
     return true;
   } catch (err) {
     console.warn(
@@ -79,60 +89,151 @@ export async function initPostgres(): Promise<boolean> {
   }
 }
 
-export async function syncAmbulancesToDb(ambulances: Ambulance[]): Promise<void> {
-  if (!pool || !pgConnected) return;
+export async function loadAmbulancesFromDb(): Promise<Ambulance[]> {
+  if (!pool || !pgConnected) return [];
   try {
-    await pool.query("DELETE FROM saarthi_ambulances");
-    for (const a of ambulances) {
-      await pool.query(
-        `INSERT INTO saarthi_ambulances (id, call_sign, type, status, lat, lng, area_name, contact, base_eta_label)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-         ON CONFLICT (id) DO UPDATE SET
-           type = EXCLUDED.type, status = EXCLUDED.status, lat = EXCLUDED.lat, lng = EXCLUDED.lng,
-           area_name = EXCLUDED.area_name, contact = EXCLUDED.contact, updated_at = NOW()`,
-        [
-          a.id,
-          a.callSign,
-          a.type,
-          a.status,
-          a.location.lat,
-          a.location.lng,
-          a.areaName,
-          a.contact,
-          a.baseEtaLabel || "",
-        ]
-      );
-    }
+    const res = await pool.query(
+      `SELECT ambulance_id, location, latitude, longitude, ambulance_type, availability, eta, contact
+       FROM ambulances
+       ORDER BY ambulance_id ASC`
+    );
+    return res.rows.map((r) => ({
+      id: String(r.ambulance_id),
+      callSign: String(r.ambulance_id),
+      type: (String(r.ambulance_type || "BLS") as AmbulanceType),
+      status: (String(r.availability || "Available") as AmbulanceStatus),
+      location: {
+        lat: Number(r.latitude),
+        lng: Number(r.longitude),
+      },
+      areaName: String(r.location || ""),
+      contact: String(r.contact || ""),
+      baseEtaLabel: r.eta ? String(r.eta) : "",
+      speedKmh: 42,
+    }));
   } catch (err) {
-    console.warn("[PostgreSQL] Sync ambulances error:", (err as Error).message);
+    console.warn("[PostgreSQL] Load ambulances error:", (err as Error).message);
+    return [];
   }
 }
 
-export async function syncHospitalsToDb(hospitals: Hospital[]): Promise<void> {
+export async function loadHospitalsFromDb(): Promise<Hospital[]> {
+  if (!pool || !pgConnected) return [];
+  try {
+    const res = await pool.query(
+      `SELECT hospital_id, hospital_name, capabilities, location, latitude, longitude
+       FROM hospitals
+       ORDER BY hospital_id ASC`
+    );
+    return res.rows.map((r) => {
+      const capText = String(r.capabilities || "");
+      const capabilities = capText
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+
+      return {
+        id: String(r.hospital_id),
+        name: String(r.hospital_name),
+        capabilitiesText: capText,
+        capabilities,
+        areaName: String(r.location || ""),
+        location: {
+          lat: Number(r.latitude),
+          lng: Number(r.longitude),
+        },
+      };
+    });
+  } catch (err) {
+    console.warn("[PostgreSQL] Load hospitals error:", (err as Error).message);
+    return [];
+  }
+}
+
+/** Seeds the ambulances table ONLY if it currently has 0 rows. */
+export async function seedAmbulancesIfEmpty(ambulances: Ambulance[]): Promise<void> {
   if (!pool || !pgConnected) return;
   try {
-    await pool.query("DELETE FROM saarthi_hospitals");
+    const countRes = await pool.query("SELECT COUNT(*)::int AS cnt FROM ambulances");
+    if ((countRes.rows[0]?.cnt ?? 0) > 0) return;
+
+    for (const a of ambulances) {
+      await upsertAmbulanceInDb(a);
+    }
+  } catch (err) {
+    console.warn("[PostgreSQL] Seed ambulances error:", (err as Error).message);
+  }
+}
+
+/** Seeds the hospitals table ONLY if it currently has 0 rows. */
+export async function seedHospitalsIfEmpty(hospitals: Hospital[]): Promise<void> {
+  if (!pool || !pgConnected) return;
+  try {
+    const countRes = await pool.query("SELECT COUNT(*)::int AS cnt FROM hospitals");
+    if ((countRes.rows[0]?.cnt ?? 0) > 0) return;
+
     for (const h of hospitals) {
       await pool.query(
-        `INSERT INTO saarthi_hospitals (id, name, capabilities_text, capabilities, area_name, lat, lng)
-         VALUES ($1, $2, $3, $4::jsonb, $5, $6, $7)
-         ON CONFLICT (id) DO UPDATE SET
-           name = EXCLUDED.name, capabilities_text = EXCLUDED.capabilities_text,
-           capabilities = EXCLUDED.capabilities, area_name = EXCLUDED.area_name,
-           lat = EXCLUDED.lat, lng = EXCLUDED.lng, updated_at = NOW()`,
+        `INSERT INTO hospitals (hospital_id, hospital_name, capabilities, location, latitude, longitude, aws_coordinates)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (hospital_id) DO NOTHING`,
         [
           h.id,
           h.name,
           h.capabilitiesText,
-          JSON.stringify(h.capabilities),
           h.areaName,
           h.location.lat,
           h.location.lng,
+          `[${h.location.lng}, ${h.location.lat}]`,
         ]
       );
     }
   } catch (err) {
-    console.warn("[PostgreSQL] Sync hospitals error:", (err as Error).message);
+    console.warn("[PostgreSQL] Seed hospitals error:", (err as Error).message);
+  }
+}
+
+export async function upsertAmbulanceInDb(a: Ambulance): Promise<void> {
+  if (!pool || !pgConnected) return;
+  try {
+    await pool.query(
+      `INSERT INTO ambulances (
+        ambulance_id, location, latitude, longitude, aws_coordinates,
+        ambulance_type, availability, eta, contact
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      ON CONFLICT (ambulance_id) DO UPDATE SET
+        location = EXCLUDED.location,
+        latitude = EXCLUDED.latitude,
+        longitude = EXCLUDED.longitude,
+        aws_coordinates = EXCLUDED.aws_coordinates,
+        ambulance_type = EXCLUDED.ambulance_type,
+        availability = EXCLUDED.availability,
+        contact = EXCLUDED.contact`,
+      [
+        a.id,
+        a.areaName,
+        a.location.lat,
+        a.location.lng,
+        `[${a.location.lng}, ${a.location.lat}]`,
+        a.type,
+        a.status,
+        a.baseEtaLabel || "",
+        a.contact,
+      ]
+    );
+  } catch (err) {
+    console.warn("[PostgreSQL] Upsert ambulance error:", (err as Error).message);
+  }
+}
+
+export async function deleteAmbulanceFromDb(ambulanceId: string): Promise<void> {
+  if (!pool || !pgConnected) return;
+  try {
+    await pool.query("DELETE FROM ambulances WHERE ambulance_id = $1", [
+      ambulanceId,
+    ]);
+  } catch (err) {
+    console.warn("[PostgreSQL] Delete ambulance error:", (err as Error).message);
   }
 }
 
@@ -140,7 +241,6 @@ export async function saveCallLogAndAudio(
   log: CallLog,
   audioBuffer?: Buffer
 ): Promise<void> {
-  // Always save local audio fallback under uploads/recordings so audio replay works even without DB
   if (audioBuffer && audioBuffer.length > 0) {
     const dir = path.join(process.cwd(), "uploads", "recordings");
     fs.mkdirSync(dir, { recursive: true });

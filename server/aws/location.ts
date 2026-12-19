@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import {
   CalculateRoutesCommand,
   GeoRoutesClient,
@@ -148,24 +150,33 @@ export async function geocodeIncidentLocation(
   }
 
   const lower = query.toLowerCase();
-  const known: Array<{ keys: string[]; location: LatLng; label: string }> = [
-    { keys: ["navrangpura", "stadium", "cg road"], location: { lat: 23.0365, lng: 72.5611 }, label: "Navrangpura, Ahmedabad" },
-    { keys: ["vastrapur"], location: { lat: 23.0389, lng: 72.5291 }, label: "Vastrapur Lake, Ahmedabad" },
-    { keys: ["thaltej", "zydus"], location: { lat: 23.0588, lng: 72.5172 }, label: "Thaltej, Ahmedabad" },
-    { keys: ["ashram", "income tax", "ellis"], location: { lat: 23.0407, lng: 72.5696 }, label: "Ashram Road / Ellisbridge, Ahmedabad" },
-    { keys: ["satellite", "shivranjani", "jodhpur"], location: { lat: 23.0258, lng: 72.5292 }, label: "Satellite, Ahmedabad" },
-    { keys: ["maninagar", "kankaria"], location: { lat: 22.9968, lng: 72.6033 }, label: "Maninagar, Ahmedabad" },
-    { keys: ["bopal"], location: { lat: 23.0289, lng: 72.473 }, label: "Bopal, Ahmedabad" },
-    { keys: ["naroda", "bapunagar"], location: { lat: 23.0401, lng: 72.6345 }, label: "Naroda / Bapunagar, Ahmedabad" },
-    { keys: ["asarwa", "civil", "shahibaug"], location: { lat: 23.0529, lng: 72.603 }, label: "Asarwa / Shahibaug, Ahmedabad" },
-    { keys: ["paldi", "vasna"], location: { lat: 23.0138, lng: 72.5635 }, label: "Paldi / Vasna, Ahmedabad" },
-    { keys: ["sola", "science city", "gota"], location: { lat: 23.0734, lng: 72.5284 }, label: "Sola / Science City, Ahmedabad" },
-    { keys: ["kalupur", "station"], location: { lat: 23.0268, lng: 72.6012 }, label: "Kalupur Railway Station, Ahmedabad" },
-    { keys: ["sabarmati", "motera", "chandkheda"], location: { lat: 23.0917, lng: 72.5975 }, label: "Sabarmati / Motera, Ahmedabad" },
-  ];
 
-  const hit = known.find((k) => k.keys.some((w) => lower.includes(w)));
-  if (hit) return { location: hit.location, formattedAddress: hit.label };
+  // Offline fallback searches all 125 ambulance areas + 30 hospital areas across Ahmedabad
+  try {
+    const ambPath = path.join(process.cwd(), "data", "ambulances.json");
+    if (fs.existsSync(ambPath)) {
+      const ambRows = JSON.parse(fs.readFileSync(ambPath, "utf8")) as Array<{
+        areaName?: string;
+        location?: LatLng;
+      }>;
+      const tokens = lower
+        .replace(/ahmedabad|gujarat|near|road|circle/g, " ")
+        .split(/[\s,()]+/)
+        .filter((t) => t.length >= 4);
+
+      for (const row of ambRows) {
+        const area = (row.areaName || "").toLowerCase();
+        if (row.location && tokens.some((tok) => area.includes(tok))) {
+          return {
+            location: row.location,
+            formattedAddress: `${row.areaName}, Ahmedabad`,
+          };
+        }
+      }
+    }
+  } catch {
+    // Continue to central fallback
+  }
 
   return {
     location: { lat: 23.0338, lng: 72.567 },

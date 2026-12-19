@@ -211,9 +211,9 @@ export default function AmbulanceMobileAppPage() {
                 onChange={(e) => setAmbulanceId(e.target.value)}
                 className="rounded bg-slate-800 text-white text-[10px] px-1.5 py-1 border border-slate-700 max-w-[105px]"
               >
-                {snapshot.ambulances.slice(0, 40).map((a) => (
+                {snapshot.ambulances.map((a) => (
                   <option key={a.id} value={a.id}>
-                    {a.id} ({a.type})
+                    {a.id} ({a.type}) — {a.status}
                   </option>
                 ))}
               </select>
@@ -230,6 +230,20 @@ export default function AmbulanceMobileAppPage() {
 
         {/* Mobile Body */}
         <main className="flex-1 overflow-y-auto p-3.5 space-y-3 flex flex-col">
+          {/* Quick Switch Banner when Call Center dispatches another unit during demo */}
+          {dispatch?.pendingAmbulanceId &&
+            dispatch.pendingAmbulanceId !== ambulanceId && (
+              <button
+                onClick={() => setAmbulanceId(dispatch.pendingAmbulanceId!)}
+                className="w-full rounded-xl bg-amber-100 border border-amber-300 px-3 py-2 text-[11px] font-bold text-amber-900 flex items-center justify-between hover:bg-amber-200"
+              >
+                <span>
+                  Dispatch sent to {dispatch.pendingAmbulanceId} ({dispatch.secondsRemaining}s)
+                </span>
+                <span className="underline">Switch View →</span>
+              </button>
+            )}
+
           {/* Feature 1: Incoming Dispatch Request */}
           {isPendingForMe && activeIncident && (
             <div className="bg-white rounded-2xl border-2 border-amber-400 p-4 shadow-md space-y-3">

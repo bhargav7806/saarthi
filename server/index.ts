@@ -32,13 +32,17 @@ import {
 } from "./auth/accounts";
 import { calculateRouteAndEta, geocodeIncidentLocation } from "./aws/location";
 import {
+  deleteAmbulanceFromDb,
   getRecordingAudio,
   initPostgres,
   isPostgresConnected,
+  loadAmbulancesFromDb,
   loadCallLogsFromDb,
+  loadHospitalsFromDb,
   saveCallLogAndAudio,
-  syncAmbulancesToDb,
-  syncHospitalsToDb,
+  seedAmbulancesIfEmpty,
+  seedHospitalsIfEmpty,
+  upsertAmbulanceInDb,
 } from "./db/postgres";
 import { ensureEnvLoaded, getIntegrationStatus } from "./env";
 import { rankAvailableAmbulances } from "./engine/ambulance-ranker";
@@ -352,11 +356,29 @@ async function readRequestBody(req: http.IncomingMessage): Promise<Buffer> {
 }
 
 async function startServer() {
-  await initPostgres();
-  const dbLogs = await loadCallLogsFromDb();
-  if (dbLogs.length > 0) callLogs = dbLogs;
-  void syncAmbulancesToDb(ambulances);
-  void syncHospitalsToDb(hospitals);
+  const pgOk = await initPostgres();
+  if (pgOk) {
+    const [dbAmbs, dbHosps, dbLogs] = await Promise.all([
+      loadAmbulancesFromDb(),
+      loadHospitalsFromDb(),
+      loadCallLogsFromDb(),
+    ]);
+    if (dbAmbs.length > 0) {
+      ambulances = dbAmbs;
+      console.log(`[PostgreSQL] Loaded ${dbAmbs.length} ambulances from DB.`);
+    } else {
+      await seedAmbulancesIfEmpty(ambulances);
+    }
+
+    if (dbHosps.length > 0) {
+      hospitals = dbHosps;
+      console.log(`[PostgreSQL] Loaded ${dbHosps.length} hospitals from DB.`);
+    } else {
+      await seedHospitalsIfEmpty(hospitals);
+    }
+
+    if (dbLogs.length > 0) callLogs = dbLogs;
+  }
 
   await nextApp.prepare();
   await refreshRankings();
@@ -692,7 +714,7 @@ async function startServer() {
               speedKmh: 42,
             };
             ambulances.unshift(newAmb);
-            void syncAmbulancesToDb(ambulances);
+            void upsertAmbulanceInDb(newAmb);
             await refreshRankings();
             broadcast();
             break;
@@ -701,7 +723,7 @@ async function startServer() {
           case "remove_ambulance": {
             const idToRemove = String(p.id || "");
             ambulances = ambulances.filter((a) => a.id !== idToRemove);
-            void syncAmbulancesToDb(ambulances);
+            void deleteAmbulanceFromDb(idToRemove);
             await refreshRankings();
             broadcast();
             break;
@@ -715,8 +737,10 @@ async function startServer() {
           }
 
           case "reset_simulation": {
-            ambulances = structuredClone(seedAmbulances);
-            hospitals = structuredClone(seedHospitals);
+            const dbAmbs = await loadAmbulancesFromDb();
+            const dbHosps = await loadHospitalsFromDb();
+            ambulances = dbAmbs.length > 0 ? dbAmbs : structuredClone(seedAmbulances);
+            hospitals = dbHosps.length > 0 ? dbHosps : structuredClone(seedHospitals);
             activeIncident = null;
             hospitalMatches = [];
             dispatch = createInitialDispatchState();
