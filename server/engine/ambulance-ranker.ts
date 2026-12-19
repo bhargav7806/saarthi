@@ -86,7 +86,7 @@ export async function rankAvailableAmbulances(
     } else {
       baseline.sort((a, b) => a.etaMinutes - b.etaMinutes);
     }
-    return baseline.slice(0, 20);
+    return baseline;
   }
 
   const requiredType = incident.requiredAmbulanceType;
@@ -103,13 +103,13 @@ export async function rankAvailableAmbulances(
     })
     .filter((entry) => entry.fit.eligible);
 
-  // Concentric Circle Expansion with increment n = 0.5 km (balanced: neither too wide nor too slow)
+  // Concentric Circle Expansion with increment n = 0.5 km across ALL eligible units
   const STEP_KM = 0.5;
-  const MAX_RADIUS_KM = 30;
+  const MAX_RADIUS_KM = 40;
   const picked: typeof candidates = [];
   const seenIds = new Set<string>();
 
-  for (let radius = STEP_KM; radius <= MAX_RADIUS_KM && picked.length < 8; radius += STEP_KM) {
+  for (let radius = STEP_KM; radius <= MAX_RADIUS_KM; radius += STEP_KM) {
     const inRing = candidates
       .filter((c) => !seenIds.has(c.amb.id) && c.straightKm <= radius)
       .sort((a, b) => a.straightKm - b.straightKm);
@@ -117,25 +117,34 @@ export async function rankAvailableAmbulances(
     for (const c of inRing) {
       seenIds.add(c.amb.id);
       picked.push(c);
-      if (picked.length >= 8) break;
     }
   }
 
-  // Fallback if all units are beyond 30km
-  if (picked.length === 0) {
-    picked.push(
-      ...candidates.sort((a, b) => a.straightKm - b.straightKm).slice(0, 8)
-    );
+  for (const c of candidates) {
+    if (!seenIds.has(c.amb.id)) {
+      picked.push(c);
+    }
   }
 
-  // Calculate fast street route/ETA ONLY for the nearest circle candidates
+  // Exact street routes for innermost 10 circle units; instant road-factor ETA for the rest
   const ranked = await Promise.all(
     picked.map(async ({ amb, fit, straightKm }, circleIdx) => {
-      const route = await calculateRouteAndEta(
-        amb.location,
-        incident.location,
-        amb.speedKmh ?? 42
-      );
+      const route =
+        circleIdx < 10
+          ? await calculateRouteAndEta(
+              amb.location,
+              incident.location,
+              amb.speedKmh ?? 42
+            )
+          : {
+              distanceKm: Number(Math.max(0.3, straightKm * 1.32).toFixed(1)),
+              etaMinutes: Math.max(
+                1,
+                Math.round(((straightKm * 1.32) / (amb.speedKmh ?? 42)) * 60)
+              ),
+              geometry: [amb.location, incident.location],
+              source: "simulation" as const,
+            };
 
       const declined = declinedIds.includes(amb.id);
       const timedOut = timedOutIds.includes(amb.id);

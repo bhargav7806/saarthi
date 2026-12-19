@@ -40,8 +40,8 @@ function scoreCapabilityMatch(hospital: Hospital, incident: Incident): number {
 }
 
 /**
- * Evaluates and ranks the 30 Ahmedabad hospitals strictly by clinical capability + ETA
- * (excluding any hospitals that already declined this incident).
+ * Evaluates ALL capable hospitals out of the 30 Ahmedabad hospitals
+ * (calculating street routes for the closest 12 and instant road-factor ETAs for the rest).
  */
 export async function evaluateHospitalsForIncident(
   hospitals: Hospital[],
@@ -55,16 +55,24 @@ export async function evaluateHospitalsForIncident(
       straightKm: haversineKm(incident.location, h.location),
     }))
     .filter((item) => item.capScore > 0)
-    .sort((a, b) => a.straightKm - b.straightKm)
-    .slice(0, 12);
+    .sort((a, b) => a.straightKm - b.straightKm);
 
   const matches: HospitalMatch[] = await Promise.all(
-    scored.map(async ({ hospital, capScore }) => {
-      const route = await calculateRouteAndEta(
-        incident.location,
-        hospital.location,
-        38
-      );
+    scored.map(async ({ hospital, capScore, straightKm }, idx) => {
+      // Exact street route for closest 12; fast road-factor ETA for remaining capable hospitals
+      const route =
+        idx < 12
+          ? await calculateRouteAndEta(incident.location, hospital.location, 38)
+          : {
+              distanceKm: Number(Math.max(0.3, straightKm * 1.32).toFixed(1)),
+              etaMinutes: Math.max(
+                1,
+                Math.round(((straightKm * 1.32) / 38) * 60)
+              ),
+              geometry: [incident.location, hospital.location],
+              source: "simulation" as const,
+            };
+
       const isDeclined = dispatch.declinedHospitalIds.includes(hospital.id);
       const suitabilityScore = isDeclined
         ? 0

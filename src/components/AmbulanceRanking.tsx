@@ -181,7 +181,7 @@ export function AmbulanceRanking({
 
       {/* Ranked Ambulances List (NO percentage shown!) */}
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
-        {rankedAmbulances.slice(0, 15).map((item, idx) => {
+        {rankedAmbulances.map((item, idx) => {
           const { ambulance } = item;
           const isTopAfterHangup = callStatus === "hung_up" && idx === 0;
           const isPending = dispatch.pendingAmbulanceId === ambulance.id;

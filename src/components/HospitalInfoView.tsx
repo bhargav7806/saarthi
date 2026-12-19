@@ -25,9 +25,21 @@ export function HospitalInfoView({
   onSendHospitalRequest,
   onFamilyOverrideHospital,
 }: HospitalInfoViewProps) {
+  const matchedIds = new Set(hospitalMatches.map((m) => m.hospital.id));
+  const unmatchedHospitals = hospitals
+    .filter((h) => !matchedIds.has(h.id))
+    .map((h) => ({
+      hospital: h,
+      etaFromIncidentMinutes: 0,
+      distanceFromIncidentKm: 0,
+      suitabilityScore: 0,
+      routeFromIncident: [],
+      status: "standby" as const,
+    }));
+
   const orderedList =
     hospitalMatches.length > 0
-      ? hospitalMatches
+      ? [...hospitalMatches, ...unmatchedHospitals]
       : hospitals.map((h) => ({
           hospital: h,
           etaFromIncidentMinutes: 0,
