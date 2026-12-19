@@ -40,6 +40,8 @@ export function useSaarthiSocket() {
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const speechRecRef = useRef<SpeechRecognitionObj | null>(null);
   const transcriptRef = useRef("");
+  const isRecordingRef = useRef(false);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -89,6 +91,7 @@ export function useSaarthiSocket() {
     recordedChunksRef.current = [];
 
     sendAction("start_mic_call");
+    isRecordingRef.current = true;
     setIsRecordingMic(true);
 
     // 1. Start actual MediaRecorder to save full call audio to PostgreSQL
@@ -151,6 +154,16 @@ export function useSaarthiSocket() {
       rec.onerror = () => {
         // Keep audio recorder running even if browser speech recognition errors
       };
+      (rec as unknown as { onend?: () => void }).onend = () => {
+        // Auto-restart speech recognition if user pauses briefly while still in call
+        if (isRecordingRef.current && speechRecRef.current === rec) {
+          try {
+            rec.start();
+          } catch {
+            // Ignore restart race
+          }
+        }
+      };
       try {
         rec.start();
         speechRecRef.current = rec;
@@ -162,7 +175,12 @@ export function useSaarthiSocket() {
 
   const stopAndHangUpCall = useCallback(
     (overrideTranscript?: string) => {
+      isRecordingRef.current = false;
       setIsRecordingMic(false);
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
       if (speechRecRef.current) {
         try {
           speechRecRef.current.stop();
@@ -187,8 +205,23 @@ export function useSaarthiSocket() {
     (transcript: string) => {
       transcriptRef.current = transcript;
       setLiveTranscript(transcript);
-      sendAction("live_transcript_update", { transcript });
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      debounceTimerRef.current = setTimeout(() => {
+        sendAction("live_transcript_update", { transcript });
+      }, 350);
     },
+    [sendAction]
+  );
+
+  const ambulanceStartTransport = useCallback(
+    (ambulanceId: string) =>
+      sendAction("ambulance_start_transport", { ambulanceId }),
+    [sendAction]
+  );
+
+  const ambulanceCompleteHandover = useCallback(
+    (ambulanceId: string) =>
+      sendAction("ambulance_complete_handover", { ambulanceId }),
     [sendAction]
   );
 
@@ -267,6 +300,8 @@ export function useSaarthiSocket() {
     sendLiveTranscript,
     sendAmbulanceRequest,
     ambulanceRespond,
+    ambulanceStartTransport,
+    ambulanceCompleteHandover,
     switchAlternativeRoute,
     sendHospitalRequest,
     hospitalRespond,

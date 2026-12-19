@@ -16,6 +16,7 @@ export function createInitialDispatchState(): DispatchState {
     assignedAmbulanceId: null,
     requestedHospitalId: null,
     acceptedHospitalId: null,
+    declinedHospitalIds: [],
     revokedHospitalNotices: {},
     escalationAlert: null,
   };

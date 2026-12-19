@@ -24,7 +24,10 @@ export default function AmbulanceMobileAppPage() {
     snapshot,
     connected,
     ambulanceRespond,
+    ambulanceStartTransport,
+    ambulanceCompleteHandover,
     switchAlternativeRoute,
+    familyOverrideHospital,
   } = useSaarthiSocket();
   const [ambulanceId, setAmbulanceId] = useState("AMD-AMB-001");
   const [dismissedPopup, setDismissedPopup] = useState(false);
@@ -55,7 +58,10 @@ export default function AmbulanceMobileAppPage() {
   const isAssignedToMe =
     Boolean(activeIncident) &&
     dispatch?.assignedAmbulanceId === ambulanceId &&
-    (currentAmb?.status === "En Route" || currentAmb?.status === "Transporting");
+    (currentAmb?.status === "En Route" ||
+      currentAmb?.status === "At Incident" ||
+      currentAmb?.status === "Transporting" ||
+      currentAmb?.status === "Arrived at Hospital");
 
   const myTrafficAlert = snapshot?.trafficAlerts.find(
     (t) => t.ambulanceId === ambulanceId && t.status === "active"
@@ -349,12 +355,18 @@ export default function AmbulanceMobileAppPage() {
               <div className="bg-blue-600 text-white px-3.5 py-2.5 flex items-center justify-between text-xs">
                 <span className="font-bold flex items-center gap-1.5">
                   <Navigation className="w-4 h-4" />
-                  {currentAmb?.status === "Transporting"
+                  {currentAmb?.status === "Arrived at Hospital"
+                    ? "Arrived at Hospital"
+                    : currentAmb?.status === "Transporting"
                     ? "Heading to Hospital"
+                    : currentAmb?.status === "At Incident"
+                    ? "At Incident Scene"
                     : "Heading to Incident"}
                 </span>
                 <span className="font-semibold">
-                  {myTrafficAlert
+                  {currentAmb?.status === "Arrived at Hospital"
+                    ? "Arrived"
+                    : myTrafficAlert
                     ? `${
                         myTrafficAlert.usingAlternativeRoute
                           ? myTrafficAlert.alternativeEtaMinutes
@@ -364,15 +376,75 @@ export default function AmbulanceMobileAppPage() {
                 </span>
               </div>
 
-              <div ref={mapContainerRef} className="flex-1 w-full min-h-[260px]" />
+              <div ref={mapContainerRef} className="flex-1 w-full min-h-[240px]" />
 
-              <div className="p-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-700">
-                <strong>Target:</strong>{" "}
-                {currentAmb?.status === "Transporting"
-                  ? snapshot?.hospitals.find(
-                      (h) => h.id === dispatch?.acceptedHospitalId
-                    )?.name || "Assigned Hospital"
-                  : activeIncident.locationText}
+              <div className="p-3 bg-slate-50 border-t border-slate-200 space-y-2 text-[11px] text-slate-700">
+                <div>
+                  <strong>Target:</strong>{" "}
+                  {currentAmb?.status === "Transporting" ||
+                  currentAmb?.status === "Arrived at Hospital"
+                    ? snapshot?.hospitals.find(
+                        (h) =>
+                          h.id ===
+                          (dispatch?.acceptedHospitalId ||
+                            dispatch?.requestedHospitalId)
+                      )?.name || "Assigned Hospital"
+                    : activeIncident.locationText}
+                </div>
+
+                {currentAmb?.status === "At Incident" && (
+                  <button
+                    onClick={() => ambulanceStartTransport(ambulanceId)}
+                    disabled={
+                      !dispatch?.acceptedHospitalId &&
+                      !dispatch?.requestedHospitalId
+                    }
+                    className="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-bold"
+                  >
+                    {dispatch?.acceptedHospitalId || dispatch?.requestedHospitalId
+                      ? "Patient Loaded -> Start Drive to Hospital"
+                      : "Waiting for Call Center Hospital Selection..."}
+                  </button>
+                )}
+
+                {currentAmb?.status === "Arrived at Hospital" && (
+                  <button
+                    onClick={() => ambulanceCompleteHandover(ambulanceId)}
+                    className="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold"
+                  >
+                    Complete Handover & Mark Available
+                  </button>
+                )}
+
+                {snapshot &&
+                  snapshot.hospitalMatches.length > 1 &&
+                  currentAmb?.status !== "Arrived at Hospital" && (
+                    <div className="pt-1 border-t border-slate-200 flex items-center gap-2">
+                      <span className="text-[10px] font-semibold text-slate-500 shrink-0">
+                        Family Change:
+                      </span>
+                      <select
+                        value={
+                          dispatch?.acceptedHospitalId ||
+                          dispatch?.requestedHospitalId ||
+                          ""
+                        }
+                        onChange={(e) => {
+                          if (e.target.value) familyOverrideHospital(e.target.value);
+                        }}
+                        className="flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-[10px] font-medium"
+                      >
+                        <option value="" disabled>
+                          Select different hospital...
+                        </option>
+                        {snapshot.hospitalMatches.map((m) => (
+                          <option key={m.hospital.id} value={m.hospital.id}>
+                            {m.hospital.name} ({m.etaFromIncidentMinutes}m)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
               </div>
             </div>
           ) : (

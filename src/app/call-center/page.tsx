@@ -43,6 +43,7 @@ export default function CallCenterPage() {
     stopAndHangUpCall,
     sendLiveTranscript,
     sendAmbulanceRequest,
+    ambulanceCompleteHandover,
     sendHospitalRequest,
     familyOverrideHospital,
     addAmbulance,
@@ -215,7 +216,14 @@ export default function CallCenterPage() {
                     sendLiveTranscript(e.target.value);
                   }
                 }}
-                placeholder="Speak or type emergency e.g. 'Newborn baby critical near Vastrapur Lake' or 'Heart attack at Navrangpura'..."
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    stopAndHangUpCall(manualText);
+                    setShowTextAssist(false);
+                  }
+                }}
+                placeholder="Speak or type emergency e.g. 'Accident happened in Kalupur railway station and 3 patients are injured'..."
                 className="flex-1 rounded-lg border border-slate-300 px-3 py-1 text-xs"
               />
               <button
@@ -269,6 +277,7 @@ export default function CallCenterPage() {
 
             {!fullscreenMap && (
               <AmbulanceRanking
+                ambulances={snapshot.ambulances}
                 rankedAmbulances={snapshot.rankedAmbulances}
                 hospitalMatches={snapshot.hospitalMatches}
                 dispatch={snapshot.dispatch}
@@ -279,6 +288,7 @@ export default function CallCenterPage() {
                 onSendAmbulanceRequest={sendAmbulanceRequest}
                 onSendHospitalRequest={sendHospitalRequest}
                 onFamilyOverrideHospital={familyOverrideHospital}
+                onCompleteHandover={ambulanceCompleteHandover}
               />
             )}
           </>

@@ -232,6 +232,8 @@ function fallbackExtractTriage(transcript: string): ExtractedTriage {
   );
 
   const landmarks: Array<{ keys: string[]; label: string }> = [
+    { keys: ["kalupur railway", "kalupur station", "kalupur"], label: "Kalupur Railway Station, Ahmedabad" },
+    { keys: ["sabarmati railway", "sabarmati station", "sabarmati"], label: "Sabarmati Railway Station, Ahmedabad" },
     { keys: ["navrangpura", "stadium circle", "cg road"], label: "Navrangpura, Ahmedabad" },
     { keys: ["vastrapur"], label: "Vastrapur Lake, Ahmedabad" },
     { keys: ["thaltej", "zydus"], label: "Thaltej, Ahmedabad" },
@@ -243,8 +245,7 @@ function fallbackExtractTriage(transcript: string): ExtractedTriage {
     { keys: ["asarwa", "civil", "shahibaug"], label: "Asarwa / Shahibaug, Ahmedabad" },
     { keys: ["paldi", "vasna"], label: "Paldi / Vasna, Ahmedabad" },
     { keys: ["gota", "sola", "science city"], label: "Sola / Science City, Ahmedabad" },
-    { keys: ["kalupur", "station"], label: "Kalupur Railway Station, Ahmedabad" },
-    { keys: ["chandkheda", "motera", "sabarmati"], label: "Sabarmati / Motera, Ahmedabad" },
+    { keys: ["chandkheda", "motera"], label: "Motera / Chandkheda, Ahmedabad" },
   ];
 
   const found = landmarks.find((l) => l.keys.some((k) => text.includes(k)));

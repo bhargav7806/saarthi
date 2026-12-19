@@ -41,7 +41,7 @@ function scoreCapabilityMatch(hospital: Hospital, incident: Incident): number {
 
 /**
  * Evaluates and ranks the 30 Ahmedabad hospitals strictly by clinical capability + ETA
- * (no bed counts are exposed or used).
+ * (excluding any hospitals that already declined this incident).
  */
 export async function evaluateHospitalsForIncident(
   hospitals: Hospital[],
@@ -56,7 +56,7 @@ export async function evaluateHospitalsForIncident(
     }))
     .filter((item) => item.capScore > 0)
     .sort((a, b) => a.straightKm - b.straightKm)
-    .slice(0, 10);
+    .slice(0, 12);
 
   const matches: HospitalMatch[] = await Promise.all(
     scored.map(async ({ hospital, capScore }) => {
@@ -65,13 +65,15 @@ export async function evaluateHospitalsForIncident(
         hospital.location,
         38
       );
-      const suitabilityScore = Math.max(
-        10,
-        capScore - route.etaMinutes * 3
-      );
+      const isDeclined = dispatch.declinedHospitalIds.includes(hospital.id);
+      const suitabilityScore = isDeclined
+        ? 0
+        : Math.max(10, capScore - route.etaMinutes * 3);
 
       let status: HospitalMatch["status"] = "standby";
-      if (dispatch.acceptedHospitalId === hospital.id) {
+      if (isDeclined) {
+        status = "declined";
+      } else if (dispatch.acceptedHospitalId === hospital.id) {
         status = "accepted";
       } else if (dispatch.requestedHospitalId === hospital.id) {
         status = "request_sent";
@@ -86,6 +88,7 @@ export async function evaluateHospitalsForIncident(
         suitabilityScore,
         routeFromIncident: route.geometry,
         status,
+        rejectionReason: isDeclined ? "Declined by hospital" : undefined,
       } satisfies HospitalMatch;
     })
   );

@@ -52,7 +52,10 @@ import {
   startPendingRequest,
   tickDispatchTimer,
 } from "./engine/dispatch-timer";
-import { stepGpsSimulation } from "./engine/gps-simulator";
+import {
+  clearLoadingTimer,
+  stepGpsSimulation,
+} from "./engine/gps-simulator";
 import { evaluateHospitalsForIncident } from "./engine/hospital-selector";
 import { buildTrafficAlertForAmbulance } from "./engine/traffic-alerts";
 
@@ -85,6 +88,7 @@ let sortMode: SortMode = "best_match";
 let callStatus: CallStatus = "idle";
 let activeCallSeconds = 0;
 let activeCallId: string | null = null;
+let triageSeq = 0;
 
 const clients = new Set<WebSocket>();
 
@@ -134,49 +138,60 @@ async function refreshRankings(): Promise<void> {
 
 async function updateLiveCallTriage(transcript: string): Promise<void> {
   if (!transcript.trim()) return;
+  const mySeq = ++triageSeq;
   const extracted = await analyzeLiveSpeechWithAgent(transcript);
+  if (mySeq !== triageSeq) return; // Discard stale out-of-order response
+
   const geocoded = await geocodeIncidentLocation(extracted.locationText);
+  if (mySeq !== triageSeq) return;
 
-  if (!activeIncident) {
+  const isNew = !activeIncident;
+  const incId = activeIncident?.id || `INC-${Date.now().toString().slice(-5)}`;
+  if (isNew) {
     activeCallId = activeCallId || `CALL-${Date.now().toString().slice(-5)}`;
-    const incId = `INC-${Date.now().toString().slice(-5)}`;
-    dispatch = createInitialDispatchState();
-    dispatch.activeIncidentId = incId;
-    activeIncident = {
-      id: incId,
-      locationText: geocoded.formattedAddress,
-      location: geocoded.location,
-      category: extracted.category,
-      severity: extracted.severity,
-      requiredAmbulanceType: extracted.requiredAmbulanceType,
-      patientCount: extracted.patientCount,
-      situationSummary: extracted.situationSummary,
-      patientDetails: {
-        callerName: "Emergency Caller (Live Mic)",
-        callerPhone: "+91-98XXX-XXXXX",
-        patientAgeApprox: "Adult",
-        notes: extracted.situationSummary,
-      },
-      languageDetected: extracted.languageDetected,
-      transcript,
-      createdAt: new Date().toISOString(),
-      stage: callStatus === "in_call" ? "call_active" : "hung_up_ready",
-    };
-  } else {
-    activeIncident.locationText = geocoded.formattedAddress;
-    activeIncident.location = geocoded.location;
-    activeIncident.category = extracted.category;
-    activeIncident.severity = extracted.severity;
-    activeIncident.requiredAmbulanceType = extracted.requiredAmbulanceType;
-    activeIncident.patientCount = extracted.patientCount;
-    activeIncident.situationSummary = extracted.situationSummary;
-    activeIncident.patientDetails.notes = extracted.situationSummary;
-    activeIncident.languageDetected = extracted.languageDetected;
-    activeIncident.transcript = transcript;
   }
+  const nextDispatch = isNew ? createInitialDispatchState() : dispatch;
+  nextDispatch.activeIncidentId = incId;
 
-  // Live background ranking update while speaking
-  await refreshRankings();
+  const nextIncident: Incident = {
+    id: incId,
+    locationText: geocoded.formattedAddress,
+    location: geocoded.location,
+    category: extracted.category,
+    severity: extracted.severity,
+    requiredAmbulanceType: extracted.requiredAmbulanceType,
+    patientCount: extracted.patientCount,
+    situationSummary: extracted.situationSummary,
+    patientDetails: activeIncident?.patientDetails ?? {
+      callerName: "Emergency Caller (Live Mic)",
+      callerPhone: "+91-98XXX-XXXXX",
+      patientAgeApprox: "Adult",
+      notes: extracted.situationSummary,
+    },
+    languageDetected: extracted.languageDetected,
+    transcript,
+    createdAt: activeIncident?.createdAt || new Date().toISOString(),
+    stage: callStatus === "in_call" ? "call_active" : "hung_up_ready",
+  };
+  nextIncident.patientDetails.notes = extracted.situationSummary;
+
+  const [ranked, hospMatches] = await Promise.all([
+    rankAvailableAmbulances(
+      ambulances,
+      nextIncident,
+      nextDispatch.declinedAmbulanceIds,
+      nextDispatch.timedOutAmbulanceIds,
+      sortMode
+    ),
+    evaluateHospitalsForIncident(hospitals, nextIncident, nextDispatch),
+  ]);
+  if (mySeq !== triageSeq) return;
+
+  // Commit atomically so the 1s heartbeat never broadcasts half-updated state
+  dispatch = nextDispatch;
+  activeIncident = nextIncident;
+  rankedAmbulances = ranked;
+  hospitalMatches = hospMatches;
   broadcast();
 }
 
@@ -317,14 +332,19 @@ async function handleHospitalChange(newHospitalId: string): Promise<void> {
   const newHospMatch = hospitalMatches.find((h) => h.hospital.id === newHospitalId);
   if (assignedAmb && newHospMatch) {
     assignedAmb.assignedHospitalId = newHospitalId;
-    if (assignedAmb.status === "Transporting") {
+    if (
+      assignedAmb.status === "Transporting" ||
+      assignedAmb.status === "At Incident"
+    ) {
       const r = await calculateRouteAndEta(
         assignedAmb.location,
         newHospMatch.hospital.location,
         assignedAmb.speedKmh ?? 42
       );
       assignedAmb.activeRoute = r.geometry;
-      assignedAmb.routeProgress = 0;
+      if (assignedAmb.status === "Transporting") {
+        assignedAmb.routeProgress = 0;
+      }
     }
     const alert = await buildTrafficAlertForAmbulance(
       assignedAmb,
@@ -450,6 +470,13 @@ async function startServer() {
         if (existing) {
           existing.recordingUrl = `/api/recordings/${targetId}`;
           existing.recordingMimeType = mimeType;
+          if (!existing.transcript.trim() || existing.transcript === "Recorded voice call") {
+            const whisper = await transcribeAudioBufferWithOpenAI(audioBuf, mimeType);
+            if (whisper?.text) {
+              existing.transcript = whisper.text;
+              await updateLiveCallTriage(whisper.text);
+            }
+          }
           await saveCallLogAndAudio(existing, audioBuf);
         } else {
           // If audio arrived before hang-up finalized, still transcribe via Whisper if configured
@@ -651,6 +678,9 @@ async function startServer() {
             if (decision === "accept" && hospitalId) {
               dispatch.acceptedHospitalId = hospitalId;
               dispatch.requestedHospitalId = hospitalId;
+              dispatch.declinedHospitalIds = dispatch.declinedHospitalIds.filter(
+                (id) => id !== hospitalId
+              );
               delete dispatch.revokedHospitalNotices[hospitalId];
               await refreshRankings();
 
@@ -680,14 +710,84 @@ async function startServer() {
               }
               broadcast();
             } else if (decision === "decline" && hospitalId) {
+              if (!dispatch.declinedHospitalIds.includes(hospitalId)) {
+                dispatch.declinedHospitalIds.push(hospitalId);
+              }
               if (dispatch.requestedHospitalId === hospitalId) {
                 dispatch.requestedHospitalId = null;
               }
               dispatch.revokedHospitalNotices[hospitalId] =
                 "Declined by hospital due to availability.";
+              dispatch.escalationAlert = {
+                active: true,
+                message: `${
+                  hospitals.find((h) => h.id === hospitalId)?.name || hospitalId
+                } declined — select the next recommended hospital.`,
+                triggeredAt: new Date().toISOString(),
+              };
               await refreshRankings();
               broadcast();
             }
+            break;
+          }
+
+          case "ambulance_start_transport": {
+            const ambulanceId = String(p.ambulanceId || dispatch.assignedAmbulanceId || "");
+            const amb = ambulances.find((a) => a.id === ambulanceId);
+            const targetHospId = dispatch.acceptedHospitalId || dispatch.requestedHospitalId;
+            const targetHosp = hospitals.find((h) => h.id === targetHospId);
+            if (amb && activeIncident && targetHosp) {
+              clearLoadingTimer(amb.id);
+              const route = await calculateRouteAndEta(
+                amb.location,
+                targetHosp.location,
+                amb.speedKmh ?? 42
+              );
+              amb.status = "Transporting";
+              amb.assignedHospitalId = targetHosp.id;
+              amb.activeRoute = route.geometry;
+              amb.routeProgress = 0;
+              amb.usingAlternativeRoute = false;
+              activeIncident.stage = "transporting_to_hospital";
+
+              const hospMatch = hospitalMatches.find((h) => h.hospital.id === targetHosp.id);
+              const alert = await buildTrafficAlertForAmbulance(
+                amb,
+                activeIncident,
+                hospMatch,
+                trafficZones
+              );
+              trafficAlerts = [
+                alert,
+                ...trafficAlerts.filter((t) => t.ambulanceId !== amb.id),
+              ];
+              broadcast();
+            }
+            break;
+          }
+
+          case "ambulance_complete_handover": {
+            const ambulanceId = String(p.ambulanceId || dispatch.assignedAmbulanceId || "");
+            const amb = ambulances.find((a) => a.id === ambulanceId);
+            if (amb) {
+              clearLoadingTimer(amb.id);
+              amb.status = "Available";
+              amb.assignedIncidentId = undefined;
+              amb.assignedHospitalId = undefined;
+              amb.activeRoute = undefined;
+              amb.alternativeRoute = undefined;
+              amb.usingAlternativeRoute = false;
+              amb.routeProgress = 0;
+            }
+            if (activeIncident) {
+              activeIncident.stage = "completed";
+            }
+            trafficAlerts = trafficAlerts.map((t) =>
+              t.ambulanceId === ambulanceId ? { ...t, status: "cleared" } : t
+            );
+            dispatch.assignedAmbulanceId = null;
+            await refreshRankings();
+            broadcast();
             break;
           }
 
@@ -771,13 +871,32 @@ async function startServer() {
     }
 
     const timerResult = tickDispatchTimer(ambulances, rankedAmbulances, dispatch);
-    stepGpsSimulation(
+    const gpsResult = stepGpsSimulation(
       ambulances,
       activeIncident,
       hospitalMatches,
       dispatch.acceptedHospitalId || dispatch.requestedHospitalId,
       trafficAlerts
     );
+
+    if (gpsResult.startedTransportForId && activeIncident) {
+      const amb = ambulances.find((a) => a.id === gpsResult.startedTransportForId);
+      const hospMatch = hospitalMatches.find(
+        (h) => h.hospital.id === (dispatch.acceptedHospitalId || dispatch.requestedHospitalId)
+      );
+      if (amb) {
+        const alert = await buildTrafficAlertForAmbulance(
+          amb,
+          activeIncident,
+          hospMatch,
+          trafficZones
+        );
+        trafficAlerts = [
+          alert,
+          ...trafficAlerts.filter((t) => t.ambulanceId !== amb.id),
+        ];
+      }
+    }
 
     if (
       timerResult.timedOutAmbulanceId ||

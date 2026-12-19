@@ -1,8 +1,8 @@
 import type { LatLng } from "./types";
 
 export const SAARTHI_CONFIG = {
-  /** Exact 15-second response window before auto-forward + escalation */
-  DISPATCH_TIMEOUT_SECONDS: 15,
+  /** 1-minute (60s) crew response window before auto-forward + escalation */
+  DISPATCH_TIMEOUT_SECONDS: 60,
   /** Live GPS simulation tick interval in milliseconds */
   GPS_TICK_MS: 1000,
   /** Default map center: Ahmedabad */

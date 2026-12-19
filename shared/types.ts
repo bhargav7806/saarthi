@@ -9,7 +9,9 @@ export type AmbulanceStatus =
   | "Available"
   | "Pending"
   | "En Route"
+  | "At Incident"
   | "Transporting"
+  | "Arrived at Hospital"
   | "On Duty"
   | "Maintenance";
 
@@ -116,7 +118,9 @@ export interface Incident {
     | "hung_up_ready"
     | "dispatch_pending"
     | "ambulance_en_route"
+    | "at_incident"
     | "transporting_to_hospital"
+    | "arrived_at_hospital"
     | "completed";
 }
 
@@ -130,6 +134,7 @@ export interface DispatchState {
   assignedAmbulanceId: string | null;
   requestedHospitalId: string | null;
   acceptedHospitalId: string | null;
+  declinedHospitalIds: string[];
   revokedHospitalNotices: Record<string, string>;
   escalationAlert: {
     active: boolean;

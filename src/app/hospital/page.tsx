@@ -87,6 +87,33 @@ export default function HospitalPortalPage() {
           map.setStyle(getFallbackMapStyle("map"), { validate: false });
         }
       });
+      map.on("load", () => {
+        const coords =
+          assignedAmbulance?.activeRoute?.map((p) => [p.lng, p.lat]) ?? [];
+        map.addSource("hosp-route", {
+          type: "geojson",
+          data: {
+            type: "FeatureCollection",
+            features:
+              coords.length >= 2
+                ? [
+                    {
+                      type: "Feature",
+                      properties: {},
+                      geometry: { type: "LineString", coordinates: coords },
+                    },
+                  ]
+                : [],
+          },
+        });
+        map.addLayer({
+          id: "hosp-route-line",
+          type: "line",
+          source: "hosp-route",
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: { "line-color": "#2563eb", "line-width": 4.5 },
+        });
+      });
       mapRef.current = map;
     }
 
@@ -118,6 +145,32 @@ export default function HospitalPortalPage() {
           assignedAmbulance.location.lat,
         ]);
       }
+
+      const src = map.getSource("hosp-route") as
+        | maplibregl.GeoJSONSource
+        | undefined;
+      if (
+        src &&
+        assignedAmbulance.activeRoute &&
+        assignedAmbulance.activeRoute.length >= 2
+      ) {
+        src.setData({
+          type: "FeatureCollection",
+          features: [
+            {
+              type: "Feature",
+              properties: {},
+              geometry: {
+                type: "LineString",
+                coordinates: assignedAmbulance.activeRoute.map((p) => [
+                  p.lng,
+                  p.lat,
+                ]),
+              },
+            },
+          ],
+        });
+      }
       map.panTo([
         assignedAmbulance.location.lng,
         assignedAmbulance.location.lat,
@@ -131,7 +184,16 @@ export default function HospitalPortalPage() {
   };
 
   const etaMin = activeAlert?.etaMinutes ?? 5;
-  const progressPct = Math.round((assignedAmbulance?.routeProgress ?? 0.25) * 100);
+  const progressPct = (() => {
+    const st = assignedAmbulance?.status;
+    const p = assignedAmbulance?.routeProgress ?? 0;
+    if (!assignedAmbulance) return 10;
+    if (st === "En Route") return Math.max(12, Math.round(12 + p * 35));
+    if (st === "At Incident") return 50;
+    if (st === "Transporting") return Math.round(52 + p * 44);
+    if (st === "Arrived at Hospital") return 100;
+    return 15;
+  })();
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -270,7 +332,11 @@ export default function HospitalPortalPage() {
                 <div className="text-xl font-extrabold flex items-center gap-2 mt-0.5">
                   <Clock className="w-5 h-5" />
                   <span>
-                    {assignedAmbulance
+                    {assignedAmbulance?.status === "Arrived at Hospital"
+                      ? `Ambulance ${assignedAmbulance.id} arrived at hospital!`
+                      : assignedAmbulance?.status === "At Incident"
+                      ? `Ambulance ${assignedAmbulance.id} loading patient at scene`
+                      : assignedAmbulance
                       ? `Ambulance ${assignedAmbulance.id} arriving in ${etaMin} mins`
                       : "Waiting for Ambulance Dispatch"}
                   </span>

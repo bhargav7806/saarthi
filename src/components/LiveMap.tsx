@@ -51,6 +51,7 @@ export function LiveMap({
   const [activeProvider, setActiveProvider] = useState<
     "aws_v1" | "aws_v2" | "fallback"
   >("fallback");
+  const lastFocusedLocRef = useRef<string>("");
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
@@ -130,14 +131,16 @@ export function LiveMap({
         amb.id === assignedAmbulanceId ||
         amb.status === "Pending" ||
         amb.status === "En Route" ||
-        amb.status === "Transporting";
+        amb.status === "At Incident" ||
+        amb.status === "Transporting" ||
+        amb.status === "Arrived at Hospital";
 
       const ringColor =
         amb.status === "Available"
           ? "#16a34a"
           : amb.status === "Pending"
           ? "#f59e0b"
-          : amb.status === "En Route" || amb.status === "Transporting"
+          : isActiveUnit
           ? "#2563eb"
           : "#94a3b8";
 
@@ -221,8 +224,11 @@ export function LiveMap({
       if (!marker) {
         const el = document.createElement("div");
         el.innerHTML = `
-          <div class="incident-pulse" style="width:36px;height:36px;border-radius:9999px;background:#ef4444;border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;">
-            !
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div class="incident-pulse" style="width:36px;height:36px;border-radius:9999px;background:#ef4444;border:3px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;">
+              !
+            </div>
+            <span data-ilabel style="margin-top:3px;padding:2px 6px;border-radius:4px;background:#b91c1c;color:#fff;font-size:10px;font-weight:700;white-space:nowrap;">${activeIncident.locationText.split(",")[0]}</span>
           </div>
         `;
         marker = new maplibregl.Marker({ element: el })
@@ -236,7 +242,20 @@ export function LiveMap({
         markersRef.current.set(key, marker);
       } else {
         marker.setLngLat([activeIncident.location.lng, activeIncident.location.lat]);
+        const ilabel = marker.getElement().querySelector("[data-ilabel]") as HTMLElement | null;
+        if (ilabel) ilabel.textContent = activeIncident.locationText.split(",")[0];
       }
+
+      const locKey = `${activeIncident.location.lat},${activeIncident.location.lng}`;
+      if (lastFocusedLocRef.current !== locKey) {
+        lastFocusedLocRef.current = locKey;
+        map.flyTo({
+          center: [activeIncident.location.lng, activeIncident.location.lat],
+          zoom: 13.4,
+        });
+      }
+    } else {
+      lastFocusedLocRef.current = "";
     }
 
     for (const [key, marker] of markersRef.current.entries()) {

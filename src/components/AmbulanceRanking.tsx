@@ -8,7 +8,9 @@ import {
   Send,
   Trophy,
 } from "lucide-react";
+import { SAARTHI_CONFIG } from "../../shared/config";
 import type {
+  Ambulance,
   CallStatus,
   DispatchState,
   HospitalMatch,
@@ -18,6 +20,7 @@ import type {
 } from "../../shared/types";
 
 interface AmbulanceRankingProps {
+  ambulances: Ambulance[];
   rankedAmbulances: RankedAmbulance[];
   hospitalMatches: HospitalMatch[];
   dispatch: DispatchState;
@@ -28,9 +31,11 @@ interface AmbulanceRankingProps {
   onSendAmbulanceRequest: (ambulanceId: string) => void;
   onSendHospitalRequest: (hospitalId: string) => void;
   onFamilyOverrideHospital: (hospitalId: string) => void;
+  onCompleteHandover: (ambulanceId: string) => void;
 }
 
 export function AmbulanceRanking({
+  ambulances,
   rankedAmbulances,
   hospitalMatches,
   dispatch,
@@ -41,10 +46,14 @@ export function AmbulanceRanking({
   onSendAmbulanceRequest,
   onSendHospitalRequest,
   onFamilyOverrideHospital,
+  onCompleteHandover,
 }: AmbulanceRankingProps) {
   const topHospital = hospitalMatches[0];
   const requestedOrAcceptedHospitalId =
     dispatch.acceptedHospitalId || dispatch.requestedHospitalId || "";
+  const assignedAmb = ambulances.find(
+    (a) => a.id === dispatch.assignedAmbulanceId
+  );
 
   return (
     <aside className="w-80 shrink-0 bg-white border-l border-slate-200 flex flex-col h-full">
@@ -120,9 +129,46 @@ export function AmbulanceRanking({
             <div className="w-full h-1.5 bg-amber-200 rounded-full overflow-hidden">
               <div
                 className="h-full bg-amber-600 transition-all duration-500"
-                style={{ width: `${(dispatch.secondsRemaining / 15) * 100}%` }}
+                style={{
+                  width: `${
+                    (dispatch.secondsRemaining /
+                      SAARTHI_CONFIG.DISPATCH_TIMEOUT_SECONDS) *
+                    100
+                  }%`,
+                }}
               />
             </div>
+          </div>
+        )}
+
+        {assignedAmb && (
+          <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5 text-xs space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="font-bold text-emerald-900">
+                Active Unit: {assignedAmb.id} ({assignedAmb.type})
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">
+                {assignedAmb.status}
+              </span>
+            </div>
+            <div className="text-[11px] text-emerald-800">
+              GPS Live •{" "}
+              {assignedAmb.status === "At Incident"
+                ? "Loading patient at incident scene"
+                : assignedAmb.status === "Arrived at Hospital"
+                ? "Patient arrived at hospital"
+                : assignedAmb.status === "Transporting"
+                ? "Driving to hospital"
+                : "En route to incident"}
+            </div>
+            {assignedAmb.status === "Arrived at Hospital" && (
+              <button
+                onClick={() => onCompleteHandover(assignedAmb.id)}
+                className="w-full py-1 rounded bg-slate-900 text-white text-[11px] font-semibold"
+              >
+                Complete Handover & Reset Unit
+              </button>
+            )}
           </div>
         )}
       </div>
