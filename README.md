@@ -1,95 +1,112 @@
-Project Saarthi — Intelligent Emergency Response & Dispatch System
+<div align="center">
 
-Saarthi is a real-time, multi-role emergency response platform designed to reduce ambulance dispatch delays, match emergencies to the right medical units and hospitals, coordinate traffic corridors, and keep hospitals and crews synchronized live.
+# Project Saarthi
 
-Demo & Live Links
+### Intelligent Emergency Response & Dispatch System
 
-Replace the blank placeholders below with your links before publishing.
+A real-time, multi-role emergency response platform designed to eliminate ambulance dispatch delays, match patients to the right medical units and hospitals, coordinate traffic corridors, and keep crews and hospitals synchronized live.
 
-Demo Video (How It Works): Watch Demo Video
-Live Deployed App: Open Live Demo
-Architecture / Feature File Map: FILE_MAP.md
-Problem & Solution
+[![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-149ECA?logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)](https://www.typescriptlang.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![OpenAI](https://img.shields.io/badge/OpenAI-Whisper%20%26%20GPT--4o--mini-412991?logo=openai)](https://openai.com/)
+[![AWS Location](https://img.shields.io/badge/Amazon-Location%20Service-FF9900?logo=amazonaws)](https://aws.amazon.com/location/)
 
-Traditional emergency desks manually transcribe calls, search spreadsheets for nearby ambulances, call drivers one by one, and notify hospitals without live arrival visibility or traffic coordination.
+[Live Demo](#) · [Demo Video](#) · [Architecture & File Map](FILE_MAP.md)
 
-Saarthi automates the entire pipeline end-to-end:
+</div>
 
-Live Voice Triage During Call: While the caller speaks into the microphone, OpenAI (gpt-4o-mini / Whisper) extracts location, severity, patient count, and required ambulance tier (NICU/Pediatric, ALS, BLS, MFR, or PTV) in any language and re-ranks available ambulances in real time—so Rank #1 is ready instantaneously when the call hangs up.
-15-Second Fastest-Path Dispatch: Sending a request starts a 15-second countdown on the ambulance crew's mobile interface. Declining forwards immediately (0s) to the next ranked unit; no reply after 15s auto-forwards and raises an operator escalation alert.
-Capability-Matched Hospital Selection & Privacy: Matches the patient to capable Ahmedabad hospitals, unlocks Blinkit-style live GPS arrival tracking only after acceptance, and immediately revokes GPS tracking if the patient's family switches to another hospital.
-Traffic Control AI Popups: Checks active ambulance routes against monitored signal intersections and alerts crews when a faster bypass route is available.
-System Architecture
-Screenshots
+---
 
-Add your screenshot image files inside a screenshots/ folder (or replace the paths with image URLs).
+## Overview
 
-1. Role-Based Login (/login)
+Traditional emergency desks rely on manual call transcription, static spreadsheets, sequential phone calls to drivers, and blind hospital handoffs with no live arrival visibility or traffic coordination.
 
-Saarthi Login Page
+**Saarthi** automates the entire emergency pipeline end-to-end:
 
-2. Call Center — Live Map, Mic Triage & Real-Time Ranking (/call-center)
+1. **Live Multilingual Voice Triage** — While the caller speaks, OpenAI (`whisper-1` + `gpt-4o-mini`) extracts the incident location, severity, patient count, and required ambulance tier in real time across languages, continuously re-ranking available units so the top match is ready the moment the call ends.
+2. **15-Second Fastest-Path Dispatch** — Dispatching triggers a 15-second response timer on the crew's mobile interface. A decline forwards immediately (`0s`) to the next ranked unit; a timeout auto-forwards and raises an operator escalation alert.
+3. **Capability-Matched Hospital Selection & Privacy** — Matches patients to clinically capable hospitals, enables live GPS arrival tracking and ETA countdowns only after hospital acceptance, and immediately revokes GPS access if the patient's family overrides and switches hospitals.
+4. **Traffic Corridor Advisory** — Evaluates active ambulance routes against monitored signal junctions and pushes one-tap bypass advisories to crews whenever a faster corridor is available.
 
-Call Center Live Map and Ranking
+---
 
-3. Call Center — Fullscreen Collapsible Map View
+## System Workflow
 
-Call Center Fullscreen Map
+```mermaid
+flowchart LR
+    A[Emergency Call] --> B[Live Voice Triage<br/>Whisper + GPT-4o-mini]
+    B --> C[Real-Time Unit Ranking<br/>5 Medical Tiers]
+    C --> D[15s Crew Dispatch<br/>Auto-Forward on Timeout]
+    D --> E[Hospital Capability Match<br/>Accept / Privacy-Gated GPS]
+    D --> F[Traffic AI Advisory<br/>1-Tap Bypass Routing]
+    E --> G[Live Synchronized Arrival]
+    F --> G
+```
 
-4. Call Center — Ambulance Fleet & Excel Export
+---
 
-Ambulance Fleet Management
+## Role-Based Portals
 
-5. Call Center — Hospital Fleet & Call Logs (With Audio Playback)
+| Portal | Route | Key Capabilities |
+| :--- | :--- | :--- |
+| **Authentication** | `/login` | Role-based login with signed HTTP-only session cookies for Call Center, Hospital, and Ambulance accounts. |
+| **Call Center** | `/call-center` | Live caller mic triage, real-time ambulance ranking and sorting (Best Match, Fastest ETA, Shortest Distance, Type), fullscreen map view, fleet management, `.xlsx` export, call logs with audio playback, and traffic alerts. |
+| **Hospital Portal** | `/hospital` | Incoming patient requests (Accept / Decline), privacy-gated live GPS arrival tracking and ETA countdown, and instant family-override alerts with automatic GPS revocation. |
+| **Ambulance Crew App** | `/ambulance` | Mobile-responsive interface featuring 15-second dispatch requests, live turn-by-turn GPS navigation (`Source → Incident → Hospital`), and traffic AI popups with one-tap rerouting. |
 
-Call Logs and Audio Player
+---
 
-6. Call Center — Traffic Alerts & Alternative Route Advisory
+## Ambulance Matching Rules
 
-Traffic Alerts
+Only units marked **`Available`** enter the dispatch ranking pool. Units marked `On Duty`, `Maintenance`, `Pending`, `En Route`, or `Transporting` are automatically excluded.
 
-7. Hospital Portal — Incoming Request & Blinkit-Style Live GPS Tracking (/hospital)
+| Clinical Scenario | Primary Tier | Fallback / Backup |
+| :--- | :--- | :--- |
+| Newborn, Infant, Pediatric, or Maternity-Neonatal | **NICU / Pediatric** | ALS |
+| Critical, Cardiac, or Severe Trauma | **ALS** | — |
+| Standard Emergency | **BLS** | Nearby ALS / MFR if closer |
+| First-Aid / Rapid Stabilization | **MFR** | Nearby BLS / ALS |
+| Non-Emergency Patient Transfer | **PTV** | BLS |
 
-Hospital Portal Live Arrival
+---
 
-8. Ambulance Crew Mobile App — Request, GPS Route & Traffic Popup (/ambulance)
+## Tech Stack
 
-Ambulance Mobile App
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, MapLibre GL JS, Lucide Icons |
+| **Backend** | Node.js, TypeScript (`tsx`), WebSockets (`ws`), SheetJS (`xlsx`) |
+| **AI & Voice** | OpenAI (`gpt-4o-mini`, `whisper-1`) with built-in multilingual fallback |
+| **Maps & Routing** | Amazon Location Service (`@aws-sdk/client-geo-routes`, `@aws-sdk/client-geo-places`, Maps v2 & v1) with local fallback |
+| **Database** | PostgreSQL (`pg`) storing fleets, hospitals, call logs, and recorded call audio (`BYTEA`), with automatic local file fallback |
 
-Three Role-Based Interfaces
-Portal	Route	Key Capabilities
-Login	/login	Role-based authentication with signed HTTP-only session cookies for Call Center, Hospital, and Ambulance accounts
-Call Center	/call-center	Caller mic recording, upper-right Call Status (Standby / In Call / Hung Up), live ranking without %, Sort By (Best Match, Fastest ETA, Shortest Distance, Type), collapsible sidebar & fullscreen map, Add/Remove ambulances, .xlsx Excel export, Call Logs with audio playback, Traffic Alerts
-Hospital Portal	/hospital	Incoming patient request (Accept / Decline), Blinkit-style live GPS arrival tracking & ETA countdown after acceptance, instant family-override alert & GPS tracking revocation
-Ambulance Mobile App	/ambulance	Mobile-responsive crew app showing 15s incoming request (Accept / Decline), live GPS navigation (Source -> Incident -> Hospital), and Traffic AI popups with 1-tap alternative route switching
-Ambulance Matching Rules (5 Tiers)
-Newborn / Infant / Pediatric / Maternity-neonatal: NICU/Pediatric (with ALS backup)
-Critical / Cardiac / Severe Trauma: ALS
-Standard Emergency: BLS (includes nearby ALS / MFR if closer)
-First-aid / Rapid Stabilization: MFR (includes nearby BLS / ALS backup)
-Non-emergency Transfer: PTV (with BLS backup)
+---
 
-Only Available ambulances enter dispatch ranking. Units marked On Duty, Maintenance, Pending, En Route, or Transporting are automatically excluded.
+## Included Datasets
 
-Tech Stack
-Frontend: Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, MapLibre GL JS, Lucide Icons
-Backend: Node.js, TypeScript (tsx), WebSockets (ws), SheetJS (xlsx)
-AI & Voice: OpenAI (gpt-4o-mini + whisper-1) with built-in multilingual fallback
-Maps & Routing: Amazon Location Service (@aws-sdk/client-geo-routes, @aws-sdk/client-geo-places, Maps v2 & classic v1 support) with local fallback
-Database: PostgreSQL (pg) storing ambulances, hospitals, call logs, and recorded call audio (BYTEA), with automatic local file fallback
-Datasets Included (data/)
-data/ambulances.json — 125 Ahmedabad ambulances (AMD-AMB-001 to AMD-AMB-125) across ALS, BLS, MFR, PTV, and NICU/Pediatric
-data/hospitals.json — 30 Ahmedabad hospitals (AMD-HOSP-001 to AMD-HOSP-030) with clinical capabilities & coordinates
-data/traffic-zones.json — Monitored Ahmedabad signal junctions & faster bypass corridors
-Local Setup & Installation
-1. Install Dependencies
-bash
+Pre-configured Ahmedabad operational datasets live in `data/`:
+
+- `data/ambulances.json` — **125** ambulances (`AMD-AMB-001` to `AMD-AMB-125`) across all 5 medical tiers.
+- `data/hospitals.json` — **30** hospitals (`AMD-HOSP-001` to `AMD-HOSP-030`) with clinical capabilities and coordinates.
+- `data/traffic-zones.json` — Monitored Ahmedabad signal junctions and bypass corridors.
+
+---
+
+## Getting Started
+
+### 1. Install Dependencies
+
+```bash
 npm install
-2. Configure Environment Variables (.env)
+```
 
-Copy .env.example to .env and fill in your credentials (leave any key blank to test with built-in local fallbacks):
+### 2. Configure Environment Variables
 
-env
+Copy `.env.example` to `.env` and populate your credentials. Any blank keys automatically fall back to built-in local modes for testing.
+
+```env
 DATABASE_URL=postgresql://postgres:yourpassword@localhost:5432/saarthi
 OPENAI_API_KEY=sk-...
 OPENAI_MODEL=gpt-4o-mini
@@ -102,23 +119,36 @@ NEXT_PUBLIC_AWS_LOCATION_MAP_STYLE=Standard
 NEXT_PUBLIC_AWS_LOCATION_SATELLITE_STYLE=Satellite
 PORT=3000
 SESSION_SECRET=change-this-secret
+```
 
-Note: On Windows PowerShell, use npm.cmd if script execution policy blocks npm.
+### 3. Initialize Database *(Optional)*
 
-3. Initialize PostgreSQL Tables (Optional if using local fallback)
-bash
+Skip this step if running with the local file fallback.
+
+```bash
 npm run db:init
-4. Start the Development Server
-bash
+```
+
+### 4. Run the Development Server
+
+```bash
 npm run dev
+```
 
-Open http://localhost:3000/login in your browser.
+Navigate to `http://localhost:3000/login` to access the platform.
 
-Demo Login Credentials
-Role	Username / ID	Password
-Call Center	callcenter (or admin)	saarthi123
-Hospital Portal	Any AMD-HOSP-* (e.g. AMD-HOSP-001)	hospital123
-Ambulance Crew App	Any AMD-AMB-* (e.g. AMD-AMB-001)	ambulance123
-Project File Guide
+---
 
-See FILE_MAP.md for a complete module-by-module breakdown showing which file controls each feature.
+## Demo Credentials
+
+| Role | Username / ID | Password |
+| :--- | :--- | :--- |
+| **Call Center** | `callcenter` (or `admin`) | `saarthi123` |
+| **Hospital Portal** | Any `AMD-HOSP-*` (e.g., `AMD-HOSP-001`) | `hospital123` |
+| **Ambulance Crew App** | Any `AMD-AMB-*` (e.g., `AMD-AMB-001`) | `ambulance123` |
+
+---
+
+## Documentation
+
+For a module-by-module breakdown of the codebase and feature ownership, see [`FILE_MAP.md`](FILE_MAP.md).
