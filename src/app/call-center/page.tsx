@@ -275,9 +275,7 @@ export default function CallCenterPage() {
                 }
                 isFullscreenMap={fullscreenMap}
                 onToggleFullscreen={toggleFullscreenMap}
-                onSearchIncidentLocation={(query) =>
-                  setIncidentLocation({ query })
-                }
+                onSetIncidentLocation={setIncidentLocation}
               />
             </main>
 

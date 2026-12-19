@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
-import { Compass, Maximize2, Minimize2, Minus, Plus, Search } from "lucide-react";
+import { Compass, MapPin, Maximize2, Minimize2, Minus, Plus, Search } from "lucide-react";
 import { SAARTHI_CONFIG } from "../../shared/config";
 import type {
   Ambulance,
@@ -17,6 +17,13 @@ import {
   type MapMode,
 } from "@/lib/map-style";
 
+interface PlaceSuggestion {
+  label: string;
+  subtitle: string;
+  lat: number;
+  lng: number;
+}
+
 interface LiveMapProps {
   ambulances: Ambulance[];
   hospitals: Hospital[];
@@ -28,7 +35,11 @@ interface LiveMapProps {
   awsLocationConfigured: boolean;
   isFullscreenMap?: boolean;
   onToggleFullscreen?: () => void;
-  onSearchIncidentLocation?: (query: string) => void;
+  onSetIncidentLocation?: (params: {
+    query?: string;
+    lat?: number;
+    lng?: number;
+  }) => void;
 }
 
 export function LiveMap({
@@ -42,7 +53,7 @@ export function LiveMap({
   awsLocationConfigured,
   isFullscreenMap,
   onToggleFullscreen,
-  onSearchIncidentLocation,
+  onSetIncidentLocation,
 }: LiveMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -51,6 +62,12 @@ export function LiveMap({
   const [mapReady, setMapReady] = useState(false);
   const [awsErrorMsg, setAwsErrorMsg] = useState<string | null>(null);
   const [placeQuery, setPlaceQuery] = useState("");
+  const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
+  const [pinDropMode, setPinDropMode] = useState(false);
+  const pinDropModeRef = useRef(false);
+  const onSetLocationRef = useRef(onSetIncidentLocation);
+  onSetLocationRef.current = onSetIncidentLocation;
+  pinDropModeRef.current = pinDropMode;
   const [activeProvider, setActiveProvider] = useState<
     "aws_v1" | "aws_v2" | "fallback"
   >("fallback");
@@ -72,6 +89,12 @@ export function LiveMap({
       zoom: SAARTHI_CONFIG.DEFAULT_ZOOM,
     });
     map.on("load", () => setMapReady(true));
+    map.on("click", (ev) => {
+      if (pinDropModeRef.current && onSetLocationRef.current) {
+        onSetLocationRef.current({ lat: ev.lngLat.lat, lng: ev.lngLat.lng });
+        setPinDropMode(false);
+      }
+    });
     map.on("error", (ev) => {
       const msg = (ev?.error as { message?: string } | undefined)?.message || "";
       if (
@@ -106,6 +129,24 @@ export function LiveMap({
       setMapReady(false);
     };
   }, []);
+
+  // Live Uber/Rapido-style place autocomplete suggestions
+  useEffect(() => {
+    const q = placeQuery.trim();
+    if (q.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      fetch(`/api/places/suggest?q=${encodeURIComponent(q)}`)
+        .then((r) => r.json())
+        .then((data: { suggestions?: PlaceSuggestion[] }) => {
+          setSuggestions(data.suggestions ?? []);
+        })
+        .catch(() => setSuggestions([]));
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [placeQuery]);
 
   const handleModeChange = (mode: MapMode) => {
     setMapMode(mode);
@@ -374,24 +415,72 @@ export function LiveMap({
             : "● Local Map Sim (Add AWS Key in .env)"}
         </div>
 
-        {onSearchIncidentLocation && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (placeQuery.trim()) {
-                onSearchIncidentLocation(placeQuery.trim());
-              }
-            }}
-            className="flex items-center bg-white rounded-lg shadow-md border border-slate-200 px-2 py-1"
-          >
-            <Search className="w-3.5 h-3.5 text-slate-400 mr-1.5" />
-            <input
-              value={placeQuery}
-              onChange={(e) => setPlaceQuery(e.target.value)}
-              placeholder="Search place on map..."
-              className="text-xs text-slate-800 w-36 sm:w-44 focus:outline-none"
-            />
-          </form>
+        {onSetIncidentLocation && (
+          <div className="relative flex items-center gap-1.5">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (placeQuery.trim()) {
+                  onSetIncidentLocation({ query: placeQuery.trim() });
+                  setSuggestions([]);
+                }
+              }}
+              className="flex items-center bg-white rounded-lg shadow-md border border-slate-200 px-2.5 py-1.5"
+            >
+              <Search className="w-3.5 h-3.5 text-slate-400 mr-1.5 shrink-0" />
+              <input
+                value={placeQuery}
+                onChange={(e) => setPlaceQuery(e.target.value)}
+                placeholder="Search pickup/incident location..."
+                className="text-xs text-slate-800 w-44 sm:w-56 focus:outline-none"
+              />
+            </form>
+
+            <button
+              type="button"
+              onClick={() => setPinDropMode((v) => !v)}
+              className={`px-2.5 py-1.5 rounded-lg shadow-md border text-xs font-semibold flex items-center gap-1 ${
+                pinDropMode
+                  ? "bg-rose-600 text-white border-rose-600 animate-pulse"
+                  : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+              }`}
+              title="Click anywhere on the map to drop the incident pin"
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              <span>{pinDropMode ? "Click Map..." : "Pin on Map"}</span>
+            </button>
+
+            {suggestions.length > 0 && (
+              <div className="absolute top-10 left-0 w-72 bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden z-30">
+                {suggestions.map((item, idx) => (
+                  <button
+                    key={`${item.label}-${idx}`}
+                    type="button"
+                    onClick={() => {
+                      setPlaceQuery(item.label);
+                      setSuggestions([]);
+                      onSetIncidentLocation({
+                        query: `${item.label}, ${item.subtitle}`,
+                        lat: item.lat,
+                        lng: item.lng,
+                      });
+                    }}
+                    className="w-full text-left px-3 py-2 hover:bg-blue-50 border-b last:border-b-0 border-slate-100 flex items-start gap-2"
+                  >
+                    <MapPin className="w-3.5 h-3.5 text-rose-600 shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <div className="text-xs font-semibold text-slate-900 truncate">
+                        {item.label}
+                      </div>
+                      <div className="text-[10px] text-slate-500 truncate">
+                        {item.subtitle}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         )}
       </div>
 
