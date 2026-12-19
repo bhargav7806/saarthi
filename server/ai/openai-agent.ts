@@ -37,7 +37,9 @@ Extract structured triage from a live emergency call transcript in ANY language 
   "situationSummary": "concise clinical summary for dispatch & hospital",
   "languageDetected": "detected language"
 }
-Strict Ambulance Type Rules:
+Strict Rules:
+- Correct any speech-to-text phonetic misspellings of Ahmedabad places (e.g. "call upper" -> "Kalupur", "vastra poor" -> "Vastrapur", "pal di" -> "Paldi").
+- Keep locationText clean and searchable on a map (e.g. "Kalupur Railway Station, Ahmedabad").
 - Newborn / Infant / Pediatric / Maternity-neonatal -> "NICU/Pediatric"
 - Critical / Cardiac / Unconscious / Severe Trauma / ICU needed -> "ALS"
 - Standard Emergency (fracture, moderate bleeding, breathing discomfort, stable emergency) -> "BLS"
@@ -226,34 +228,14 @@ function fallbackExtractTriage(transcript: string): ExtractedTriage {
   const countMatch = text.match(/(\d+)\s*(people|person|patient|log|jan|vyakti)/);
   const patientCount = countMatch ? Math.max(1, Number(countMatch[1])) : 1;
 
-  // Extract any spoken place phrase first (works for ANY neighborhood, not just hardcoded ones)
+  // Dynamic place phrase extraction (no fixed/hardcoded landmark list)
   const phraseMatch = transcript.match(
-    /(?:near|at|in|on|opposite|opp\.?|paase|ke paas|mein)\s+([A-Za-z0-9\s,'-]{3,45}?)(?=\s+(?:and|with|where|there|\d+|patient|people|please|is|has|are)\b|[,.!?]|$)/i
+    /(?:near|at|in|on|opposite|opp\.?|paase|ke paas|mein)\s+([A-Za-z0-9\s,'-]{3,55}?)(?=\s+(?:and|with|where|there|\d+|patient|people|injured|please|is|has|are)\b|[,.!?]|$)/i
   );
 
-  const landmarks: Array<{ keys: string[]; label: string }> = [
-    { keys: ["kalupur railway", "kalupur station", "kalupur"], label: "Kalupur Railway Station, Ahmedabad" },
-    { keys: ["sabarmati railway", "sabarmati station", "sabarmati"], label: "Sabarmati Railway Station, Ahmedabad" },
-    { keys: ["navrangpura", "stadium circle", "cg road"], label: "Navrangpura, Ahmedabad" },
-    { keys: ["vastrapur"], label: "Vastrapur Lake, Ahmedabad" },
-    { keys: ["thaltej", "zydus"], label: "Thaltej, Ahmedabad" },
-    { keys: ["ashram", "income tax", "ellis bridge", "ellisbridge"], label: "Ashram Road / Ellisbridge, Ahmedabad" },
-    { keys: ["satellite", "shivranjani", "jodhpur"], label: "Satellite, Ahmedabad" },
-    { keys: ["maninagar", "kankaria"], label: "Maninagar, Ahmedabad" },
-    { keys: ["bopal", "south bopal"], label: "Bopal, Ahmedabad" },
-    { keys: ["naroda", "bapunagar"], label: "Naroda / Bapunagar, Ahmedabad" },
-    { keys: ["asarwa", "civil", "shahibaug"], label: "Asarwa / Shahibaug, Ahmedabad" },
-    { keys: ["paldi", "vasna"], label: "Paldi / Vasna, Ahmedabad" },
-    { keys: ["gota", "sola", "science city"], label: "Sola / Science City, Ahmedabad" },
-    { keys: ["chandkheda", "motera"], label: "Motera / Chandkheda, Ahmedabad" },
-  ];
-
-  const found = landmarks.find((l) => l.keys.some((k) => text.includes(k)));
-  const locationText = found
-    ? found.label
-    : phraseMatch?.[1]?.trim()
+  const locationText = phraseMatch?.[1]?.trim()
     ? `${phraseMatch[1].trim()}, Ahmedabad`
-    : "Navrangpura, Ahmedabad";
+    : "Ahmedabad";
 
   let languageDetected = "English";
   if (/paase|chalu|moklo|che\b|tamne/.test(text)) languageDetected = "Gujarati";

@@ -49,6 +49,7 @@ export default function CallCenterPage() {
     addAmbulance,
     removeAmbulance,
     changeSortMode,
+    setIncidentLocation,
     resetSimulation,
   } = useSaarthiSocket();
 
@@ -220,6 +221,7 @@ export default function CallCenterPage() {
                   if (e.key === "Enter") {
                     e.preventDefault();
                     stopAndHangUpCall(manualText);
+                    setManualText("");
                     setShowTextAssist(false);
                   }
                 }}
@@ -229,6 +231,7 @@ export default function CallCenterPage() {
               <button
                 onClick={() => {
                   stopAndHangUpCall(manualText);
+                  setManualText("");
                   setShowTextAssist(false);
                 }}
                 className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-blue-600 text-white font-semibold"
@@ -272,6 +275,9 @@ export default function CallCenterPage() {
                 }
                 isFullscreenMap={fullscreenMap}
                 onToggleFullscreen={toggleFullscreenMap}
+                onSearchIncidentLocation={(query) =>
+                  setIncidentLocation({ query })
+                }
               />
             </main>
 

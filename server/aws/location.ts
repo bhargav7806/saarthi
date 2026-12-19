@@ -6,6 +6,7 @@ import {
 } from "@aws-sdk/client-geo-routes";
 import {
   GeoPlacesClient,
+  ReverseGeocodeCommand,
   SearchTextCommand,
 } from "@aws-sdk/client-geo-places";
 import type { LatLng } from "../../shared/types";
@@ -15,7 +16,7 @@ export interface RouteResult {
   distanceKm: number;
   etaMinutes: number;
   geometry: LatLng[];
-  source: "aws_location" | "simulation";
+  source: "aws_location" | "osrm" | "simulation";
 }
 
 export function haversineKm(a: LatLng, b: LatLng): number {
@@ -60,12 +61,24 @@ let awsPlacesDeniedUntil = 0;
 let awsRoutesLogged = false;
 let awsPlacesLogged = false;
 
+const routeCache = new Map<string, { result: RouteResult; ts: number }>();
+const geocodeCache = new Map<
+  string,
+  { location: LatLng; formattedAddress: string }
+>();
+
 export async function calculateRouteAndEta(
   from: LatLng,
   to: LatLng,
   speedKmh = 42,
   viaWaypoint?: LatLng
 ): Promise<RouteResult> {
+  const cacheKey = `${from.lat.toFixed(4)},${from.lng.toFixed(4)}->${to.lat.toFixed(4)},${to.lng.toFixed(4)}:${viaWaypoint ? `${viaWaypoint.lat.toFixed(4)},${viaWaypoint.lng.toFixed(4)}` : ""}`;
+  const cached = routeCache.get(cacheKey);
+  if (cached && Date.now() - cached.ts < 60_000) {
+    return cached.result;
+  }
+
   const { region, hasIam, credentials } = getAwsCredentials();
 
   if (hasIam && credentials && Date.now() > awsRoutesDeniedUntil) {
@@ -93,12 +106,14 @@ export async function calculateRouteAndEta(
       }
 
       if (summary && geometry.length >= 2) {
-        return {
+        const result: RouteResult = {
           distanceKm: Number(((summary.Distance ?? 0) / 1000).toFixed(2)),
           etaMinutes: Math.max(1, Math.round((summary.Duration ?? 60) / 60)),
           geometry,
           source: "aws_location",
         };
+        routeCache.set(cacheKey, { result, ts: Date.now() });
+        return result;
       }
     } catch (err) {
       const msg = (err as Error).message || "";
@@ -106,21 +121,21 @@ export async function calculateRouteAndEta(
         awsRoutesDeniedUntil = Date.now() + 5 * 60 * 1000;
         if (!awsRoutesLogged) {
           awsRoutesLogged = true;
-          console.warn("[AWS Location] IAM missing geo-routes:CalculateRoutes; using real-street OSRM/sim fallback.");
+          console.warn(
+            "[AWS Location] IAM missing geo-routes:CalculateRoutes; using real-street OSRM routing."
+          );
         }
-      } else {
-        console.warn("[AWS Location] Route fallback:", msg);
       }
     }
   }
 
-  // Real street-following route via OSRM when AWS GeoRoutes is unconfigured/unauthorized
+  // Real street-following route via OSRM
   try {
     const coordsStr = viaWaypoint
       ? `${from.lng},${from.lat};${viaWaypoint.lng},${viaWaypoint.lat};${to.lng},${to.lat}`
       : `${from.lng},${from.lat};${to.lng},${to.lat}`;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1600);
+    const timer = setTimeout(() => controller.abort(), 1800);
     const osrmRes = await fetch(
       `https://router.project-osrm.org/route/v1/driving/${coordsStr}?overview=simplified&geometries=geojson`,
       { signal: controller.signal }
@@ -137,16 +152,18 @@ export async function calculateRouteAndEta(
       const best = data.routes?.[0];
       const raw = best?.geometry?.coordinates;
       if (best && raw && raw.length >= 2) {
-        return {
+        const result: RouteResult = {
           distanceKm: Number((best.distance / 1000).toFixed(2)),
           etaMinutes: Math.max(1, Math.round(best.duration / 60)),
           geometry: raw.map(([lng, lat]) => ({ lat, lng })),
-          source: "simulation",
+          source: "osrm",
         };
+        routeCache.set(cacheKey, { result, ts: Date.now() });
+        return result;
       }
     }
   } catch {
-    // Fall back to urban road math if offline
+    // Fall back to urban road math if completely offline
   }
 
   const straightKm = viaWaypoint
@@ -158,12 +175,14 @@ export async function calculateRouteAndEta(
     Math.round((roadDistanceKm / Math.max(20, speedKmh)) * 60)
   );
 
-  return {
+  const fallbackResult: RouteResult = {
     distanceKm: roadDistanceKm,
     etaMinutes,
     geometry: buildSimulatedRoadGeometry(from, to, viaWaypoint),
     source: "simulation",
   };
+  routeCache.set(cacheKey, { result: fallbackResult, ts: Date.now() });
+  return fallbackResult;
 }
 
 const GENERIC_PLACE_WORDS = new Set([
@@ -195,93 +214,20 @@ const GENERIC_PLACE_WORDS = new Set([
   "gidc",
 ]);
 
-const EXACT_LANDMARKS: Array<{
-  keys: string[];
-  location: LatLng;
+export interface PlaceSuggestion {
   label: string;
-}> = [
-  {
-    keys: ["kalupur railway", "kalupur station", "ahmedabad junction", "kalupur"],
-    location: { lat: 23.0268, lng: 72.6012 },
-    label: "Kalupur Railway Station, Ahmedabad",
-  },
-  {
-    keys: ["sabarmati railway", "sabarmati station"],
-    location: { lat: 23.0774, lng: 72.5836 },
-    label: "Sabarmati Railway Station, Ahmedabad",
-  },
-  {
-    keys: ["navrangpura", "stadium circle", "cg road"],
-    location: { lat: 23.0365, lng: 72.5611 },
-    label: "Navrangpura, Ahmedabad",
-  },
-  {
-    keys: ["vastrapur"],
-    location: { lat: 23.0389, lng: 72.5291 },
-    label: "Vastrapur Lake, Ahmedabad",
-  },
-  {
-    keys: ["thaltej", "zydus"],
-    location: { lat: 23.0588, lng: 72.5172 },
-    label: "Thaltej, Ahmedabad",
-  },
-  {
-    keys: ["ashram road", "income tax", "ellis bridge", "ellisbridge"],
-    location: { lat: 23.0407, lng: 72.5696 },
-    label: "Ashram Road / Ellisbridge, Ahmedabad",
-  },
-  {
-    keys: ["satellite", "shivranjani", "jodhpur"],
-    location: { lat: 23.0258, lng: 72.5292 },
-    label: "Satellite, Ahmedabad",
-  },
-  {
-    keys: ["maninagar", "kankaria"],
-    location: { lat: 22.9968, lng: 72.6033 },
-    label: "Maninagar, Ahmedabad",
-  },
-  {
-    keys: ["bopal", "south bopal"],
-    location: { lat: 23.0289, lng: 72.473 },
-    label: "Bopal, Ahmedabad",
-  },
-  {
-    keys: ["naroda", "bapunagar"],
-    location: { lat: 23.0401, lng: 72.6345 },
-    label: "Naroda / Bapunagar, Ahmedabad",
-  },
-  {
-    keys: ["asarwa", "civil hospital", "shahibaug"],
-    location: { lat: 23.0529, lng: 72.603 },
-    label: "Asarwa / Shahibaug, Ahmedabad",
-  },
-  {
-    keys: ["paldi", "vasna"],
-    location: { lat: 23.0138, lng: 72.5635 },
-    label: "Paldi / Vasna, Ahmedabad",
-  },
-  {
-    keys: ["sola", "science city", "gota"],
-    location: { lat: 23.0734, lng: 72.5284 },
-    label: "Sola / Science City, Ahmedabad",
-  },
-  {
-    keys: ["motera", "stadium", "chandkheda"],
-    location: { lat: 23.0917, lng: 72.5975 },
-    label: "Motera / Chandkheda, Ahmedabad",
-  },
-];
+  subtitle: string;
+  lat: number;
+  lng: number;
+}
 
-/** Geocodes spoken Ahmedabad location via Amazon Location Places v2 or weighted area fallback. */
-export async function geocodeIncidentLocation(
-  query: string
-): Promise<{ location: LatLng; formattedAddress: string }> {
-  const lower = query.toLowerCase();
-
-  // Check exact well-known landmarks first if query directly names one (avoids generic "station" mismatch)
-  const exactHit = EXACT_LANDMARKS.find((lm) =>
-    lm.keys.some((k) => lower.includes(k))
-  );
+/**
+ * Live Uber/Rapido-style autocomplete place suggestions for Ahmedabad.
+ * Uses Amazon Location Places v2 (when IAM authorized) or Photon fuzzy search.
+ */
+export async function suggestPlaces(query: string): Promise<PlaceSuggestion[]> {
+  const clean = query.trim();
+  if (clean.length < 2) return [];
 
   const { region, hasIam, credentials } = getAwsCredentials();
   if (hasIam && credentials && Date.now() > awsPlacesDeniedUntil) {
@@ -289,17 +235,165 @@ export async function geocodeIncidentLocation(
       const client = new GeoPlacesClient({ region, credentials });
       const res = await client.send(
         new SearchTextCommand({
-          QueryText: `${query}, Ahmedabad, Gujarat`,
+          QueryText: `${clean}, Ahmedabad`,
+          BiasPosition: [72.567, 23.0338],
+          MaxResults: 6,
+        })
+      );
+      const items: PlaceSuggestion[] = [];
+      for (const item of res.ResultItems ?? []) {
+        if (item.Position && item.Position.length >= 2) {
+          items.push({
+            label: item.Title || clean,
+            subtitle: item.Address?.Label || "Ahmedabad, Gujarat",
+            lat: item.Position[1],
+            lng: item.Position[0],
+          });
+        }
+      }
+      if (items.length > 0) return items;
+    } catch (err) {
+      const msg = (err as Error).message || "";
+      if (msg.includes("not authorized") || msg.includes("AccessDenied")) {
+        awsPlacesDeniedUntil = Date.now() + 5 * 60 * 1000;
+      }
+    }
+  }
+
+  try {
+    const url = `https://photon.komoot.io/api/?q=${encodeURIComponent(
+      `${clean} Ahmedabad`
+    )}&lat=23.0338&lon=72.5670&limit=6`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2200);
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = (await res.json()) as {
+        features?: Array<{
+          geometry?: { coordinates?: [number, number] };
+          properties?: {
+            name?: string;
+            street?: string;
+            district?: string;
+            city?: string;
+            state?: string;
+          };
+        }>;
+      };
+      const results: PlaceSuggestion[] = [];
+      for (const f of data.features ?? []) {
+        const coords = f.geometry?.coordinates;
+        if (!coords) continue;
+        const [lng, lat] = coords;
+        if (lat < 22.8 || lat > 23.25 || lng < 72.35 || lng > 72.8) continue;
+        const p = f.properties ?? {};
+        const label = p.name || p.street || clean;
+        const subtitleParts = [p.street, p.district, p.city || "Ahmedabad"]
+          .filter(Boolean)
+          .filter((v, idx, arr) => arr.indexOf(v) === idx && v !== label);
+        results.push({
+          label,
+          subtitle: subtitleParts.join(", ") || "Ahmedabad, Gujarat",
+          lat,
+          lng,
+        });
+      }
+      if (results.length > 0) return results;
+    }
+  } catch {
+    // Ignore
+  }
+
+  return [];
+}
+
+/** Converts map pin coordinates back into a clean street/area name (Rapido/Uber pin-drop). */
+export async function reverseGeocodeLocation(
+  lat: number,
+  lng: number
+): Promise<string> {
+  const { region, hasIam, credentials } = getAwsCredentials();
+  if (hasIam && credentials && Date.now() > awsPlacesDeniedUntil) {
+    try {
+      const client = new GeoPlacesClient({ region, credentials });
+      const res = await client.send(
+        new ReverseGeocodeCommand({
+          QueryPosition: [lng, lat],
+          MaxResults: 1,
+        })
+      );
+      const item = res.ResultItems?.[0];
+      if (item?.Address?.Label || item?.Title) {
+        return item.Address?.Label || item.Title || "Ahmedabad";
+      }
+    } catch (err) {
+      const msg = (err as Error).message || "";
+      if (msg.includes("not authorized") || msg.includes("AccessDenied")) {
+        awsPlacesDeniedUntil = Date.now() + 5 * 60 * 1000;
+      }
+    }
+  }
+
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2200);
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { "User-Agent": "SaarthiEmergencyDispatch/1.0 (local-dev)" },
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = (await res.json()) as {
+        name?: string;
+        display_name?: string;
+      };
+      if (data.display_name) {
+        return data.display_name.split(",").slice(0, 3).join(", ");
+      }
+    }
+  } catch {
+    // Fall back to nearest known area
+  }
+
+  return "Selected Location, Ahmedabad";
+}
+
+/**
+ * Dynamic location geocoding (NO fixed/hardcoded incident list):
+ * 1) Amazon Location Places v2 (when IAM authorized)
+ * 2) OpenStreetMap Nominatim real-time search biased to Ahmedabad
+ * 3) Offline weighted dataset match (only if offline)
+ */
+export async function geocodeIncidentLocation(
+  query: string
+): Promise<{ location: LatLng; formattedAddress: string }> {
+  const cleanQuery = query.trim();
+  const cacheKey = cleanQuery.toLowerCase();
+  const hit = geocodeCache.get(cacheKey);
+  if (hit) return hit;
+
+  // 1. Amazon Location Places v2
+  const { region, hasIam, credentials } = getAwsCredentials();
+  if (hasIam && credentials && Date.now() > awsPlacesDeniedUntil) {
+    try {
+      const client = new GeoPlacesClient({ region, credentials });
+      const res = await client.send(
+        new SearchTextCommand({
+          QueryText: `${cleanQuery}, Ahmedabad, Gujarat`,
           BiasPosition: [72.567, 23.0338],
           MaxResults: 1,
         })
       );
       const item = res.ResultItems?.[0];
       if (item?.Position && item.Position.length >= 2) {
-        return {
+        const result = {
           location: { lat: item.Position[1], lng: item.Position[0] },
-          formattedAddress: item.Title || query,
+          formattedAddress: item.Title || cleanQuery,
         };
+        geocodeCache.set(cacheKey, result);
+        return result;
       }
     } catch (err) {
       const msg = (err as Error).message || "";
@@ -307,24 +401,89 @@ export async function geocodeIncidentLocation(
         awsPlacesDeniedUntil = Date.now() + 5 * 60 * 1000;
         if (!awsPlacesLogged) {
           awsPlacesLogged = true;
-          console.warn("[AWS Places] IAM missing geo-places:SearchText; using local city geocoder.");
+          console.warn(
+            "[AWS Places] IAM missing geo-places:SearchText; using Nominatim live geocoder."
+          );
         }
-      } else {
-        console.warn("[AWS Places] Geocode fallback:", msg);
       }
     }
   }
 
-  if (exactHit) {
-    return {
-      location: exactHit.location,
-      formattedAddress: query.trim() || exactHit.label,
-    };
+  // 2. Dynamic real-world Nominatim geocoding (works for exact addresses & roads)
+  try {
+    const searchUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+      `${cleanQuery}, Ahmedabad, Gujarat`
+    )}&format=json&limit=1&viewbox=72.38,23.22,72.76,22.85`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2800);
+    const nomRes = await fetch(searchUrl, {
+      signal: controller.signal,
+      headers: {
+        "User-Agent": "SaarthiEmergencyDispatch/1.0 (local-dev)",
+      },
+    });
+    clearTimeout(timer);
+
+    if (nomRes.ok) {
+      const rows = (await nomRes.json()) as Array<{
+        lat: string;
+        lon: string;
+        display_name?: string;
+      }>;
+      if (rows[0]) {
+        const lat = Number(rows[0].lat);
+        const lng = Number(rows[0].lon);
+        if (lat >= 22.8 && lat <= 23.25 && lng >= 72.35 && lng <= 72.8) {
+          const result = {
+            location: { lat, lng },
+            formattedAddress: cleanQuery || rows[0].display_name || "Ahmedabad",
+          };
+          geocodeCache.set(cacheKey, result);
+          return result;
+        }
+      }
+    }
+  } catch {
+    // Fall through to Photon fuzzy search
   }
 
-  // Weighted match across all 125 ambulance areas & 30 hospital areas (ignoring generic stopwords)
+  // 3. Photon fuzzy place search (handles spoken/landmark names like "Alpha One Mall Vastrapur")
   try {
-    const specificTokens = lower
+    const phoUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(
+      `${cleanQuery} Ahmedabad`
+    )}&lat=23.0338&lon=72.5670&limit=3`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2800);
+    const phoRes = await fetch(phoUrl, { signal: controller.signal });
+    clearTimeout(timer);
+    if (phoRes.ok) {
+      const data = (await phoRes.json()) as {
+        features?: Array<{
+          geometry?: { coordinates?: [number, number] };
+          properties?: { name?: string };
+        }>;
+      };
+      for (const f of data.features ?? []) {
+        const coords = f.geometry?.coordinates;
+        if (!coords) continue;
+        const [lng, lat] = coords;
+        if (lat >= 22.8 && lat <= 23.25 && lng >= 72.35 && lng <= 72.8) {
+          const result = {
+            location: { lat, lng },
+            formattedAddress: cleanQuery || f.properties?.name || "Ahmedabad",
+          };
+          geocodeCache.set(cacheKey, result);
+          return result;
+        }
+      }
+    }
+  } catch {
+    // Fall back to weighted DB search if offline
+  }
+
+  // 3. Offline weighted fallback across 125 ambulance + 30 hospital coordinates
+  try {
+    const specificTokens = cacheKey
       .split(/[\s,()/-]+/)
       .filter((t) => t.length >= 3 && !GENERIC_PLACE_WORDS.has(t));
 
@@ -354,9 +513,7 @@ export async function geocodeIncidentLocation(
         const text = c.label.toLowerCase();
         let score = 0;
         for (const tok of specificTokens) {
-          if (text.includes(tok)) {
-            score += tok.length;
-          }
+          if (text.includes(tok)) score += tok.length;
         }
         if (score > bestScore) {
           bestScore = score;
@@ -365,18 +522,20 @@ export async function geocodeIncidentLocation(
       }
 
       if (bestCand && bestScore > 0) {
-        return {
+        const result = {
           location: bestCand.location,
-          formattedAddress: query.trim() || bestCand.label,
+          formattedAddress: cleanQuery || bestCand.label,
         };
+        geocodeCache.set(cacheKey, result);
+        return result;
       }
     }
   } catch {
-    // Continue to central fallback
+    // Ignore
   }
 
   return {
     location: { lat: 23.0338, lng: 72.567 },
-    formattedAddress: query || "Navrangpura, Ahmedabad",
+    formattedAddress: cleanQuery || "Ahmedabad",
   };
 }

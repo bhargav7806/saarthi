@@ -1,4 +1,3 @@
-import { SAARTHI_CONFIG } from "../../shared/config";
 import type {
   Ambulance,
   AmbulanceType,
@@ -11,64 +10,54 @@ import { calculateRouteAndEta, haversineKm } from "../aws/location";
 function isTypeEligible(
   ambType: AmbulanceType,
   requiredType: AmbulanceType
-): { eligible: boolean; fitBonus: number; reason: string } {
+): { eligible: boolean; reason: string } {
   if (ambType === requiredType) {
-    return { eligible: true, fitBonus: 100, reason: `Exact ${requiredType} match` };
+    return { eligible: true, reason: `Exact ${requiredType} match` };
   }
 
   switch (requiredType) {
     case "NICU/Pediatric":
-      // NICU/Pediatric primary; ALS allowed as critical backup
       if (ambType === "ALS") {
-        return {
-          eligible: true,
-          fitBonus: 80,
-          reason: "ALS backup for pediatric/neonatal case",
-        };
+        return { eligible: true, reason: "ALS backup for pediatric/neonatal case" };
       }
-      return { eligible: false, fitBonus: 0, reason: "" };
+      return { eligible: false, reason: "" };
 
     case "ALS":
-      // Critical / Cardiac / Severe Trauma strictly requires ALS
-      return { eligible: false, fitBonus: 0, reason: "" };
+      return { eligible: false, reason: "" };
 
     case "BLS":
-      // Standard Emergency: BLS primary + nearby ALS / MFR if closer
-      if (ambType === "ALS") {
-        return { eligible: true, fitBonus: 92, reason: "Nearby ALS unit ready for BLS case" };
+      if (ambType === "ALS" || ambType === "MFR") {
+        return { eligible: true, reason: `Nearby ${ambType} ready for BLS case` };
       }
-      if (ambType === "MFR") {
-        return { eligible: true, fitBonus: 84, reason: "Nearby MFR rapid responder" };
-      }
-      return { eligible: false, fitBonus: 0, reason: "" };
+      return { eligible: false, reason: "" };
 
     case "MFR":
-      // First-aid / Rapid Stabilization: MFR primary + nearby BLS/ALS
       if (ambType === "BLS" || ambType === "ALS") {
-        return { eligible: true, fitBonus: 88, reason: `Nearby ${ambType} stabilization backup` };
+        return { eligible: true, reason: `Nearby ${ambType} stabilization unit` };
       }
-      return { eligible: false, fitBonus: 0, reason: "" };
+      return { eligible: false, reason: "" };
 
     case "PTV":
-      // Non-emergency transfer: PTV primary + BLS backup
       if (ambType === "BLS") {
-        return { eligible: true, fitBonus: 85, reason: "BLS backup for patient transfer" };
+        return { eligible: true, reason: "BLS backup for patient transfer" };
       }
-      return { eligible: false, fitBonus: 0, reason: "" };
+      return { eligible: false, reason: "" };
   }
 }
 
 /**
- * Ranks ONLY "Available" ambulances (excludes On Duty, Maintenance, Pending, En Route, Transporting).
- * Computes top candidates fast using geospatial pre-filter + exact route calculation,
- * with NO percentage exposed in the UI.
+ * Expanding Concentric Circle Nearest-Ambulance Search (n = 0.5 km step):
+ * 1) Marks incident center and expands circles by n = 0.5 km (0.5, 1.0, 1.5, ... km).
+ * 2) The very first ambulance found in the innermost circle becomes the Top Pick.
+ * 3) Continues collecting up to 8 nearest candidates, calculates fast street routes
+ *    for only those top candidates, and ranks strictly by fastest arrival (single mode).
  */
 export async function rankAvailableAmbulances(
   ambulances: Ambulance[],
   incident: Incident | null,
   declinedIds: string[] = [],
   timedOutIds: string[] = [],
-  sortMode: SortMode = "best_match"
+  sortMode: SortMode = "fastest_eta"
 ): Promise<RankedAmbulance[]> {
   const availableOnly = ambulances.filter((a) => a.status === "Available");
 
@@ -80,53 +69,89 @@ export async function rankAvailableAmbulances(
         ambulance,
         etaMinutes: parsedMin,
         distanceKm: dist,
-        rankScore: Math.max(10, 100 - parsedMin * 3),
+        rankScore: parsedMin,
         routeGeometry: [],
         fitReason: `${ambulance.type} • ${ambulance.areaName}`,
       } satisfies RankedAmbulance;
     });
 
-    return applySort(baseline, sortMode).slice(0, 20);
+    if (sortMode === "type") {
+      baseline.sort(
+        (a, b) =>
+          a.ambulance.type.localeCompare(b.ambulance.type) ||
+          a.etaMinutes - b.etaMinutes
+      );
+    } else if (sortMode === "shortest_distance") {
+      baseline.sort((a, b) => a.distanceKm - b.distanceKm);
+    } else {
+      baseline.sort((a, b) => a.etaMinutes - b.etaMinutes);
+    }
+    return baseline.slice(0, 20);
   }
 
   const requiredType = incident.requiredAmbulanceType;
 
-  // Filter capable units, then take top 15 nearest by Haversine so live ranking is instantaneous
-  const capable = availableOnly
-    .map((amb) => ({
-      amb,
-      fit: isTypeEligible(amb.type, requiredType),
-      straightKm: haversineKm(amb.location, incident.location),
-    }))
-    .filter((entry) => entry.fit.eligible)
-    .sort((a, b) => a.straightKm - b.straightKm)
-    .slice(0, 15);
+  // Compute straight-line distance from incident for all eligible Available units
+  const candidates = availableOnly
+    .map((amb) => {
+      const fit = isTypeEligible(amb.type, requiredType);
+      return {
+        amb,
+        fit,
+        straightKm: haversineKm(incident.location, amb.location),
+      };
+    })
+    .filter((entry) => entry.fit.eligible);
 
+  // Concentric Circle Expansion with increment n = 0.5 km (balanced: neither too wide nor too slow)
+  const STEP_KM = 0.5;
+  const MAX_RADIUS_KM = 30;
+  const picked: typeof candidates = [];
+  const seenIds = new Set<string>();
+
+  for (let radius = STEP_KM; radius <= MAX_RADIUS_KM && picked.length < 8; radius += STEP_KM) {
+    const inRing = candidates
+      .filter((c) => !seenIds.has(c.amb.id) && c.straightKm <= radius)
+      .sort((a, b) => a.straightKm - b.straightKm);
+
+    for (const c of inRing) {
+      seenIds.add(c.amb.id);
+      picked.push(c);
+      if (picked.length >= 8) break;
+    }
+  }
+
+  // Fallback if all units are beyond 30km
+  if (picked.length === 0) {
+    picked.push(
+      ...candidates.sort((a, b) => a.straightKm - b.straightKm).slice(0, 8)
+    );
+  }
+
+  // Calculate fast street route/ETA ONLY for the nearest circle candidates
   const ranked = await Promise.all(
-    capable.map(async ({ amb, fit }) => {
+    picked.map(async ({ amb, fit, straightKm }, circleIdx) => {
       const route = await calculateRouteAndEta(
         amb.location,
         incident.location,
         amb.speedKmh ?? 42
       );
 
-      const etaScore = Math.max(15, 105 - route.etaMinutes * 5);
-      const rankScore =
-        etaScore * SAARTHI_CONFIG.SCORE_WEIGHTS.eta +
-        fit.fitBonus * SAARTHI_CONFIG.SCORE_WEIGHTS.equipmentFit;
-
       const declined = declinedIds.includes(amb.id);
       const timedOut = timedOutIds.includes(amb.id);
 
-      let fitReason = fit.reason;
+      let fitReason =
+        circleIdx === 0
+          ? `Nearest in ${Math.max(0.5, Math.ceil(straightKm * 2) / 2).toFixed(1)} km circle • ${fit.reason}`
+          : `${fit.reason}`;
       if (declined) fitReason = "Declined this dispatch";
-      else if (timedOut) fitReason = "No reply in 15s (timed out)";
+      else if (timedOut) fitReason = "No reply in 60s (timed out)";
 
       return {
         ambulance: amb,
         etaMinutes: route.etaMinutes,
         distanceKm: route.distanceKm,
-        rankScore,
+        rankScore: straightKm,
         routeGeometry: route.geometry,
         fitReason,
         declinedForCurrentIncident: declined,
@@ -135,32 +160,17 @@ export async function rankAvailableAmbulances(
     })
   );
 
-  return applySort(ranked, sortMode);
-}
-
-function applySort(
-  items: RankedAmbulance[],
-  sortMode: SortMode
-): RankedAmbulance[] {
-  const copy = [...items];
-  copy.sort((a, b) => {
+  // Single fastest ordering during active incident (declined/timed-out go to bottom)
+  ranked.sort((a, b) => {
     const aSkip = a.declinedForCurrentIncident || a.timedOutForCurrentIncident ? 1 : 0;
     const bSkip = b.declinedForCurrentIncident || b.timedOutForCurrentIncident ? 1 : 0;
     if (aSkip !== bSkip) return aSkip - bSkip;
-
-    if (sortMode === "fastest_eta") {
-      return a.etaMinutes - b.etaMinutes || a.distanceKm - b.distanceKm;
-    }
-    if (sortMode === "shortest_distance") {
-      return a.distanceKm - b.distanceKm || a.etaMinutes - b.etaMinutes;
-    }
-    if (sortMode === "type") {
-      return (
-        a.ambulance.type.localeCompare(b.ambulance.type) ||
-        a.etaMinutes - b.etaMinutes
-      );
-    }
-    return b.rankScore - a.rankScore || a.etaMinutes - b.etaMinutes;
+    return (
+      a.etaMinutes - b.etaMinutes ||
+      a.distanceKm - b.distanceKm ||
+      a.rankScore - b.rankScore
+    );
   });
-  return copy;
+
+  return ranked;
 }

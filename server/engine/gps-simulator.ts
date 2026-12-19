@@ -29,6 +29,10 @@ export function clearLoadingTimer(ambulanceId: string): void {
   loadingWaitTicks.delete(ambulanceId);
 }
 
+export function clearAllLoadingTimers(): void {
+  loadingWaitTicks.clear();
+}
+
 /**
  * Real-life multi-phase GPS lifecycle:
  * En Route -> At Incident (GPS stays ON while loading patient) -> Transporting -> Arrived at Hospital (GPS stays ON until handover).

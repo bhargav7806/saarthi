@@ -74,20 +74,26 @@ export function AmbulanceRanking({
           </span>
         </div>
 
-        {/* Fixed Sort By Dropdown */}
-        <div className="flex items-center gap-2 text-xs text-slate-600">
-          <span className="shrink-0">Sort By:</span>
-          <select
-            value={sortMode}
-            onChange={(e) => onChangeSortMode(e.target.value as SortMode)}
-            className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="best_match">Best Match (AI Fit + ETA)</option>
-            <option value="fastest_eta">Fastest ETA</option>
-            <option value="shortest_distance">Shortest Distance</option>
-            <option value="type">Ambulance Type</option>
-          </select>
-        </div>
+        {/* During active call/incident: remove all other sorting & lock to single fastest nearest circle */}
+        {activeIncident || callStatus === "in_call" ? (
+          <div className="flex items-center justify-between text-[11px] bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5 text-blue-800 font-semibold">
+            <span>Auto-Sort:</span>
+            <span>Fastest Nearest (Concentric Circle)</span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 text-xs text-slate-600">
+            <span className="shrink-0">Sort By:</span>
+            <select
+              value={sortMode}
+              onChange={(e) => onChangeSortMode(e.target.value as SortMode)}
+              className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="fastest_eta">Fastest ETA</option>
+              <option value="shortest_distance">Shortest Distance</option>
+              <option value="type">Ambulance Type</option>
+            </select>
+          </div>
+        )}
 
         {activeIncident && (
           <div className="rounded-lg bg-blue-50/70 border border-blue-200 p-2.5 text-[11px] text-slate-800 space-y-1">

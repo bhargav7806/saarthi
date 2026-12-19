@@ -30,7 +30,12 @@ import {
   parseSessionFromRequest,
   signSessionCookie,
 } from "./auth/accounts";
-import { calculateRouteAndEta, geocodeIncidentLocation } from "./aws/location";
+import {
+  calculateRouteAndEta,
+  geocodeIncidentLocation,
+  reverseGeocodeLocation,
+  suggestPlaces,
+} from "./aws/location";
 import {
   deleteAmbulanceFromDb,
   getRecordingAudio,
@@ -53,6 +58,7 @@ import {
   tickDispatchTimer,
 } from "./engine/dispatch-timer";
 import {
+  clearAllLoadingTimers,
   clearLoadingTimer,
   stepGpsSimulation,
 } from "./engine/gps-simulator";
@@ -136,8 +142,47 @@ async function refreshRankings(): Promise<void> {
   hospitalMatches = hospMatches;
 }
 
+function resetActiveMission(nextCallStatus: CallStatus): void {
+  triageSeq += 1;
+  clearAllLoadingTimers();
+  for (const amb of ambulances) {
+    if (
+      amb.status === "Pending" ||
+      amb.status === "En Route" ||
+      amb.status === "At Incident" ||
+      amb.status === "Transporting" ||
+      amb.status === "Arrived at Hospital"
+    ) {
+      amb.status = "Available";
+    }
+    amb.assignedIncidentId = undefined;
+    amb.assignedHospitalId = undefined;
+    amb.activeRoute = undefined;
+    amb.alternativeRoute = undefined;
+    amb.usingAlternativeRoute = false;
+    amb.routeProgress = 0;
+  }
+  activeIncident = null;
+  hospitalMatches = [];
+  dispatch = createInitialDispatchState();
+  trafficAlerts = [];
+  callStatus = nextCallStatus;
+  activeCallSeconds = nextCallStatus === "in_call" ? 1 : 0;
+  activeCallId =
+    nextCallStatus === "in_call"
+      ? `CALL-${Date.now().toString().slice(-5)}`
+      : null;
+}
+
 async function updateLiveCallTriage(transcript: string): Promise<void> {
   if (!transcript.trim()) return;
+  if (
+    activeIncident &&
+    (activeIncident.stage === "completed" ||
+      activeIncident.stage === "arrived_at_hospital")
+  ) {
+    resetActiveMission(callStatus === "in_call" ? "in_call" : "idle");
+  }
   const mySeq = ++triageSeq;
   const extracted = await analyzeLiveSpeechWithAgent(transcript);
   if (mySeq !== triageSeq) return; // Discard stale out-of-order response
@@ -582,6 +627,41 @@ async function startServer() {
       return;
     }
 
+    if (pathname === "/api/places/suggest") {
+      const q = String(parsedUrl.query.q || "").trim();
+      const items = await suggestPlaces(q);
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ suggestions: items }));
+      return;
+    }
+
+    if (pathname === "/api/places/reverse") {
+      const lat = Number(parsedUrl.query.lat);
+      const lng = Number(parsedUrl.query.lng);
+      if (Number.isNaN(lat) || Number.isNaN(lng)) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "Invalid lat/lng" }));
+        return;
+      }
+      const address = await reverseGeocodeLocation(lat, lng);
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ address }));
+      return;
+    }
+
+    if (pathname === "/api/geocode") {
+      const q = String(parsedUrl.query.q || "").trim();
+      if (!q) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "Missing q" }));
+        return;
+      }
+      const geo = await geocodeIncidentLocation(q);
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(geo));
+      return;
+    }
+
     await nextHandler(req, res, parsedUrl);
   });
 
@@ -601,13 +681,7 @@ async function startServer() {
 
         switch (msg.action) {
           case "start_mic_call": {
-            callStatus = "in_call";
-            activeCallSeconds = 1;
-            activeCallId = `CALL-${Date.now().toString().slice(-5)}`;
-            activeIncident = null;
-            hospitalMatches = [];
-            dispatch = createInitialDispatchState();
-            trafficAlerts = [];
+            resetActiveMission("in_call");
             await refreshRankings();
             broadcast();
             break;
@@ -767,25 +841,7 @@ async function startServer() {
           }
 
           case "ambulance_complete_handover": {
-            const ambulanceId = String(p.ambulanceId || dispatch.assignedAmbulanceId || "");
-            const amb = ambulances.find((a) => a.id === ambulanceId);
-            if (amb) {
-              clearLoadingTimer(amb.id);
-              amb.status = "Available";
-              amb.assignedIncidentId = undefined;
-              amb.assignedHospitalId = undefined;
-              amb.activeRoute = undefined;
-              amb.alternativeRoute = undefined;
-              amb.usingAlternativeRoute = false;
-              amb.routeProgress = 0;
-            }
-            if (activeIncident) {
-              activeIncident.stage = "completed";
-            }
-            trafficAlerts = trafficAlerts.map((t) =>
-              t.ambulanceId === ambulanceId ? { ...t, status: "cleared" } : t
-            );
-            dispatch.assignedAmbulanceId = null;
+            resetActiveMission("idle");
             await refreshRankings();
             broadcast();
             break;
@@ -836,18 +892,63 @@ async function startServer() {
             break;
           }
 
+          case "set_incident_location": {
+            const locQuery = p.query ? String(p.query) : "";
+            const manualLat = typeof p.lat === "number" ? p.lat : null;
+            const manualLng = typeof p.lng === "number" ? p.lng : null;
+
+            let resolved: { location: { lat: number; lng: number }; formattedAddress: string };
+            if (manualLat !== null && manualLng !== null) {
+              const label =
+                locQuery.trim() ||
+                (await reverseGeocodeLocation(manualLat, manualLng));
+              resolved = {
+                location: { lat: manualLat, lng: manualLng },
+                formattedAddress: label,
+              };
+            } else {
+              resolved = await geocodeIncidentLocation(locQuery);
+            }
+
+            if (!activeIncident) {
+              const incId = `INC-${Date.now().toString().slice(-5)}`;
+              dispatch = createInitialDispatchState();
+              dispatch.activeIncidentId = incId;
+              activeIncident = {
+                id: incId,
+                locationText: resolved.formattedAddress,
+                location: resolved.location,
+                category: "general",
+                severity: "moderate",
+                requiredAmbulanceType: "BLS",
+                patientCount: 1,
+                situationSummary: `Manual map pin at ${resolved.formattedAddress}`,
+                patientDetails: {
+                  callerName: "Operator Map Pin",
+                  callerPhone: "+91-98XXX-XXXXX",
+                  patientAgeApprox: "Adult",
+                  notes: `Location set via map search: ${resolved.formattedAddress}`,
+                },
+                languageDetected: "Manual",
+                transcript: `Location pinned: ${resolved.formattedAddress}`,
+                createdAt: new Date().toISOString(),
+                stage: "hung_up_ready",
+              };
+            } else {
+              activeIncident.location = resolved.location;
+              activeIncident.locationText = resolved.formattedAddress;
+            }
+            await refreshRankings();
+            broadcast();
+            break;
+          }
+
           case "reset_simulation": {
             const dbAmbs = await loadAmbulancesFromDb();
             const dbHosps = await loadHospitalsFromDb();
             ambulances = dbAmbs.length > 0 ? dbAmbs : structuredClone(seedAmbulances);
             hospitals = dbHosps.length > 0 ? dbHosps : structuredClone(seedHospitals);
-            activeIncident = null;
-            hospitalMatches = [];
-            dispatch = createInitialDispatchState();
-            trafficAlerts = [];
-            callStatus = "idle";
-            activeCallSeconds = 0;
-            activeCallId = null;
+            resetActiveMission("idle");
             await refreshRankings();
             broadcast();
             break;

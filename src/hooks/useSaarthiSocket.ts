@@ -283,6 +283,12 @@ export function useSaarthiSocket() {
     [sendAction]
   );
 
+  const setIncidentLocation = useCallback(
+    (params: { query?: string; lat?: number; lng?: number }) =>
+      sendAction("set_incident_location", params),
+    [sendAction]
+  );
+
   const resetSimulation = useCallback(() => {
     setLiveTranscript("");
     transcriptRef.current = "";
@@ -309,6 +315,7 @@ export function useSaarthiSocket() {
     addAmbulance,
     removeAmbulance,
     changeSortMode,
+    setIncidentLocation,
     resetSimulation,
   };
 }

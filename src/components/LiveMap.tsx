@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
-import { Compass, Maximize2, Minimize2, Minus, Plus } from "lucide-react";
+import { Compass, Maximize2, Minimize2, Minus, Plus, Search } from "lucide-react";
 import { SAARTHI_CONFIG } from "../../shared/config";
 import type {
   Ambulance,
@@ -28,6 +28,7 @@ interface LiveMapProps {
   awsLocationConfigured: boolean;
   isFullscreenMap?: boolean;
   onToggleFullscreen?: () => void;
+  onSearchIncidentLocation?: (query: string) => void;
 }
 
 export function LiveMap({
@@ -41,6 +42,7 @@ export function LiveMap({
   awsLocationConfigured,
   isFullscreenMap,
   onToggleFullscreen,
+  onSearchIncidentLocation,
 }: LiveMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -48,6 +50,7 @@ export function LiveMap({
   const [mapMode, setMapMode] = useState<MapMode>("map");
   const [mapReady, setMapReady] = useState(false);
   const [awsErrorMsg, setAwsErrorMsg] = useState<string | null>(null);
+  const [placeQuery, setPlaceQuery] = useState("");
   const [activeProvider, setActiveProvider] = useState<
     "aws_v1" | "aws_v2" | "fallback"
   >("fallback");
@@ -359,7 +362,7 @@ export function LiveMap({
           </button>
         </div>
 
-        <div className="px-2.5 py-1.5 rounded-lg bg-white/95 shadow border border-slate-200 text-[11px] font-medium text-slate-700">
+        <div className="px-2.5 py-1.5 rounded-lg bg-white/95 shadow border border-slate-200 text-[11px] font-medium text-slate-700 hidden sm:block">
           {awsErrorMsg
             ? `● ${awsErrorMsg}`
             : activeProvider === "aws_v2"
@@ -370,6 +373,26 @@ export function LiveMap({
             ? "● Amazon Location Ready"
             : "● Local Map Sim (Add AWS Key in .env)"}
         </div>
+
+        {onSearchIncidentLocation && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (placeQuery.trim()) {
+                onSearchIncidentLocation(placeQuery.trim());
+              }
+            }}
+            className="flex items-center bg-white rounded-lg shadow-md border border-slate-200 px-2 py-1"
+          >
+            <Search className="w-3.5 h-3.5 text-slate-400 mr-1.5" />
+            <input
+              value={placeQuery}
+              onChange={(e) => setPlaceQuery(e.target.value)}
+              placeholder="Search place on map..."
+              className="text-xs text-slate-800 w-36 sm:w-44 focus:outline-none"
+            />
+          </form>
+        )}
       </div>
 
       {/* Top-Right Fullscreen + Recenter */}
