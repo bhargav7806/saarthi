@@ -371,11 +371,19 @@ async function handleHospitalChange(newHospitalId: string): Promise<void> {
   delete dispatch.revokedHospitalNotices[newHospitalId];
   dispatch.requestedHospitalId = newHospitalId;
 
+  const targetHospName =
+    hospitals.find((h) => h.id === newHospitalId)?.name ?? null;
+  if (callLogs[0]) {
+    callLogs[0].selectedHospitalName = targetHospName;
+    void saveCallLogAndAudio(callLogs[0]);
+  }
+
   await refreshRankings();
 
   const assignedAmb = ambulances.find((a) => a.id === dispatch.assignedAmbulanceId);
+  const targetHosp = hospitals.find((h) => h.id === newHospitalId);
   const newHospMatch = hospitalMatches.find((h) => h.hospital.id === newHospitalId);
-  if (assignedAmb && newHospMatch) {
+  if (assignedAmb && targetHosp) {
     assignedAmb.assignedHospitalId = newHospitalId;
     if (
       assignedAmb.status === "Transporting" ||
@@ -383,7 +391,7 @@ async function handleHospitalChange(newHospitalId: string): Promise<void> {
     ) {
       const r = await calculateRouteAndEta(
         assignedAmb.location,
-        newHospMatch.hospital.location,
+        targetHosp.location,
         assignedAmb.speedKmh ?? 42
       );
       assignedAmb.activeRoute = r.geometry;
@@ -394,19 +402,20 @@ async function handleHospitalChange(newHospitalId: string): Promise<void> {
     const alert = await buildTrafficAlertForAmbulance(
       assignedAmb,
       activeIncident,
-      newHospMatch,
+      newHospMatch ?? {
+        hospital: targetHosp,
+        etaFromIncidentMinutes: 5,
+        distanceFromIncidentKm: 2,
+        suitabilityScore: 80,
+        routeFromIncident: [],
+        status: "request_sent",
+      },
       trafficZones
     );
     trafficAlerts = [
       alert,
       ...trafficAlerts.filter((t) => t.ambulanceId !== assignedAmb.id),
     ];
-  }
-
-  if (callLogs[0]) {
-    callLogs[0].selectedHospitalName =
-      hospitals.find((h) => h.id === newHospitalId)?.name ?? null;
-    void saveCallLogAndAudio(callLogs[0]);
   }
 
   broadcast();

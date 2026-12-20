@@ -8,32 +8,39 @@ import { calculateRouteAndEta, haversineKm } from "../aws/location";
 
 function scoreCapabilityMatch(hospital: Hospital, incident: Incident): number {
   const caps = hospital.capabilitiesText.toLowerCase();
-  let score = 50;
+  const isMultiEmergency =
+    caps.includes("multi-specialty") ||
+    caps.includes("critical care") ||
+    caps.includes("emergency 24/7") ||
+    caps.includes("icu");
 
+  let score = 45;
   if (caps.includes("emergency 24/7")) score += 10;
-  if (caps.includes("icu")) score += 10;
+  if (caps.includes("icu") || caps.includes("critical care")) score += 10;
 
   switch (incident.category) {
     case "cardiac":
-      if (caps.includes("cardiac") || caps.includes("cardiology")) score += 30;
+      if (caps.includes("cardiac") || caps.includes("cardiology")) score += 32;
+      else if (isMultiEmergency) score += 12;
       else return 0;
       break;
     case "trauma":
-      if (caps.includes("trauma") || caps.includes("orthopedics")) score += 28;
+      if (caps.includes("trauma") || caps.includes("orthopedics")) score += 30;
+      else if (isMultiEmergency) score += 14;
       else if (incident.severity === "critical") return 0;
       break;
     case "pediatric_neonatal":
-      if (caps.includes("nicu") || caps.includes("pediatrics")) score += 30;
-      else if (caps.includes("multi-specialty")) score += 10;
+      if (caps.includes("nicu") || caps.includes("pediatrics")) score += 32;
+      else if (isMultiEmergency) score += 10;
       else return 0;
       break;
     case "maternity":
-      if (caps.includes("maternity")) score += 30;
-      else if (caps.includes("multi-specialty")) score += 12;
+      if (caps.includes("maternity")) score += 32;
+      else if (isMultiEmergency) score += 12;
       else return 0;
       break;
     default:
-      if (caps.includes("multi-specialty") || caps.includes("general")) score += 15;
+      if (isMultiEmergency || caps.includes("general")) score += 15;
   }
 
   return score;
@@ -41,7 +48,7 @@ function scoreCapabilityMatch(hospital: Hospital, incident: Incident): number {
 
 /**
  * Evaluates ALL capable hospitals out of the 30 Ahmedabad hospitals
- * (calculating street routes for the closest 12 and instant road-factor ETAs for the rest).
+ * (including Multi-Specialty / Critical Care / Emergency 24/7 hospitals like Saviour Hospital).
  */
 export async function evaluateHospitalsForIncident(
   hospitals: Hospital[],
@@ -59,7 +66,6 @@ export async function evaluateHospitalsForIncident(
 
   const matches: HospitalMatch[] = await Promise.all(
     scored.map(async ({ hospital, capScore, straightKm }, idx) => {
-      // Exact street route for closest 12; fast road-factor ETA for remaining capable hospitals
       const route =
         idx < 12
           ? await calculateRouteAndEta(incident.location, hospital.location, 38)
@@ -101,6 +107,16 @@ export async function evaluateHospitalsForIncident(
     })
   );
 
-  matches.sort((a, b) => b.suitabilityScore - a.suitabilityScore);
+  // Sort primarily by closest ETA/distance, breaking ties by capability score
+  matches.sort((a, b) => {
+    const aDec = a.status === "declined" ? 1 : 0;
+    const bDec = b.status === "declined" ? 1 : 0;
+    if (aDec !== bDec) return aDec - bDec;
+    return (
+      a.etaFromIncidentMinutes - b.etaFromIncidentMinutes ||
+      a.distanceFromIncidentKm - b.distanceFromIncidentKm ||
+      b.suitabilityScore - a.suitabilityScore
+    );
+  });
   return matches;
 }

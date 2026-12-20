@@ -256,8 +256,13 @@ export async function saveCallLogAndAudio(
         recording_url, recording_mime_type, recording_bytes
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
       ON CONFLICT (id) DO UPDATE SET
-        assigned_ambulance_id = EXCLUDED.assigned_ambulance_id,
-        selected_hospital_name = EXCLUDED.selected_hospital_name,
+        transcript = CASE
+          WHEN LENGTH(EXCLUDED.transcript) > LENGTH(saarthi_call_logs.transcript)
+            THEN EXCLUDED.transcript
+          ELSE saarthi_call_logs.transcript
+        END,
+        assigned_ambulance_id = COALESCE(EXCLUDED.assigned_ambulance_id, saarthi_call_logs.assigned_ambulance_id),
+        selected_hospital_name = COALESCE(EXCLUDED.selected_hospital_name, saarthi_call_logs.selected_hospital_name),
         recording_url = COALESCE(EXCLUDED.recording_url, saarthi_call_logs.recording_url),
         recording_bytes = COALESCE(EXCLUDED.recording_bytes, saarthi_call_logs.recording_bytes)`,
       [

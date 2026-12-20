@@ -31,6 +31,7 @@ export default function AmbulanceMobileAppPage() {
   } = useSaarthiSocket();
   const [ambulanceId, setAmbulanceId] = useState("AMD-AMB-001");
   const [dismissedPopup, setDismissedPopup] = useState(false);
+  const [overrideHospitalChoice, setOverrideHospitalChoice] = useState("");
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -342,8 +343,7 @@ export default function AmbulanceMobileAppPage() {
                     onClick={() => switchAlternativeRoute(ambulanceId)}
                     className="w-full py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold"
                   >
-                    Switch to Faster Alternative Route (ETA{" "}
-                    {myTrafficAlert.alternativeEtaMinutes}m)
+                    Switch to Faster Alternative Route
                   </button>
                 )}
             </div>
@@ -366,12 +366,6 @@ export default function AmbulanceMobileAppPage() {
                 <span className="font-semibold">
                   {currentAmb?.status === "Arrived at Hospital"
                     ? "Arrived"
-                    : myTrafficAlert
-                    ? `${
-                        myTrafficAlert.usingAlternativeRoute
-                          ? myTrafficAlert.alternativeEtaMinutes
-                          : myTrafficAlert.etaMinutes
-                      } min`
                     : "Live GPS"}
                 </span>
               </div>
@@ -417,32 +411,59 @@ export default function AmbulanceMobileAppPage() {
                 )}
 
                 {snapshot &&
-                  snapshot.hospitalMatches.length > 1 &&
+                  snapshot.hospitals.length > 0 &&
                   currentAmb?.status !== "Arrived at Hospital" && (
-                    <div className="pt-1 border-t border-slate-200 flex items-center gap-2">
-                      <span className="text-[10px] font-semibold text-slate-500 shrink-0">
-                        Family Change:
-                      </span>
-                      <select
-                        value={
-                          dispatch?.acceptedHospitalId ||
-                          dispatch?.requestedHospitalId ||
-                          ""
-                        }
-                        onChange={(e) => {
-                          if (e.target.value) familyOverrideHospital(e.target.value);
-                        }}
-                        className="flex-1 rounded border border-slate-300 bg-white px-2 py-1 text-[10px] font-medium"
-                      >
-                        <option value="" disabled>
-                          Select different hospital...
-                        </option>
-                        {snapshot.hospitalMatches.map((m) => (
-                          <option key={m.hospital.id} value={m.hospital.id}>
-                            {m.hospital.name} ({m.etaFromIncidentMinutes}m)
+                    <div className="pt-2 border-t border-slate-200 space-y-1.5">
+                      <div className="text-[10px] font-bold text-slate-600 uppercase">
+                        Change Assigned Hospital (Updates Everywhere)
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={
+                            overrideHospitalChoice ||
+                            dispatch?.acceptedHospitalId ||
+                            dispatch?.requestedHospitalId ||
+                            ""
+                          }
+                          onChange={(e) =>
+                            setOverrideHospitalChoice(e.target.value)
+                          }
+                          className="flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] font-medium"
+                        >
+                          <option value="" disabled>
+                            Select new destination hospital...
                           </option>
-                        ))}
-                      </select>
+                          {[
+                            ...snapshot.hospitalMatches.map((m) => m.hospital),
+                            ...snapshot.hospitals.filter(
+                              (h) =>
+                                !snapshot.hospitalMatches.some(
+                                  (m) => m.hospital.id === h.id
+                                )
+                            ),
+                          ].map((h) => (
+                            <option key={h.id} value={h.id}>
+                              {h.name}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const targetId =
+                              overrideHospitalChoice ||
+                              dispatch?.acceptedHospitalId ||
+                              dispatch?.requestedHospitalId;
+                            if (targetId) {
+                              familyOverrideHospital(targetId);
+                              setOverrideHospitalChoice("");
+                            }
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold shrink-0"
+                        >
+                          Change
+                        </button>
+                      </div>
                     </div>
                   )}
               </div>

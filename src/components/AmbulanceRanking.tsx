@@ -13,6 +13,7 @@ import type {
   Ambulance,
   CallStatus,
   DispatchState,
+  Hospital,
   HospitalMatch,
   Incident,
   RankedAmbulance,
@@ -21,6 +22,7 @@ import type {
 
 interface AmbulanceRankingProps {
   ambulances: Ambulance[];
+  hospitals: Hospital[];
   rankedAmbulances: RankedAmbulance[];
   hospitalMatches: HospitalMatch[];
   dispatch: DispatchState;
@@ -36,6 +38,7 @@ interface AmbulanceRankingProps {
 
 export function AmbulanceRanking({
   ambulances,
+  hospitals,
   rankedAmbulances,
   hospitalMatches,
   dispatch,
@@ -48,7 +51,13 @@ export function AmbulanceRanking({
   onFamilyOverrideHospital,
   onCompleteHandover,
 }: AmbulanceRankingProps) {
-  const topHospital = hospitalMatches[0];
+  const matchedIds = new Set(hospitalMatches.map((m) => m.hospital.id));
+  const allHospitalOptions: Hospital[] = [
+    ...hospitalMatches.map((m) => m.hospital),
+    ...hospitals.filter((h) => !matchedIds.has(h.id)),
+  ];
+
+  const topHospital = allHospitalOptions[0];
   const requestedOrAcceptedHospitalId =
     dispatch.acceptedHospitalId || dispatch.requestedHospitalId || "";
   const assignedAmb = ambulances.find(
@@ -74,7 +83,7 @@ export function AmbulanceRanking({
           </span>
         </div>
 
-        {/* During active call/incident: remove all other sorting & lock to single fastest nearest circle */}
+        {/* During active call/incident: single fastest nearest-circle sort only */}
         {activeIncident || callStatus === "in_call" ? (
           <div className="flex items-center justify-between text-[11px] bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5 text-blue-800 font-semibold">
             <span>Auto-Sort:</span>
@@ -88,8 +97,7 @@ export function AmbulanceRanking({
               onChange={(e) => onChangeSortMode(e.target.value as SortMode)}
               className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              <option value="fastest_eta">Fastest ETA</option>
-              <option value="shortest_distance">Shortest Distance</option>
+              <option value="fastest_eta">Nearest First</option>
               <option value="type">Ambulance Type</option>
             </select>
           </div>
@@ -151,7 +159,7 @@ export function AmbulanceRanking({
           <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-2.5 text-xs space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="font-bold text-emerald-900">
-                Active Unit: {assignedAmb.id} ({assignedAmb.type})
+                Assigned: {assignedAmb.id} ({assignedAmb.type})
               </span>
               <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">
                 {assignedAmb.status}
@@ -179,7 +187,7 @@ export function AmbulanceRanking({
         )}
       </div>
 
-      {/* Ranked Ambulances List (NO percentage shown!) */}
+      {/* Ranked Ambulances List (NO ETA, NO km, NO percentage shown in UI!) */}
       <div className="flex-1 overflow-y-auto p-3 space-y-2">
         {rankedAmbulances.map((item, idx) => {
           const { ambulance } = item;
@@ -203,7 +211,7 @@ export function AmbulanceRanking({
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-slate-400 w-4">
+                  <span className="text-xs font-bold text-slate-400 w-5">
                     {idx + 1}
                   </span>
                   <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -231,34 +239,29 @@ export function AmbulanceRanking({
                 )}
               </div>
 
-              <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 pl-6">
-                <span>
-                  ETA: <strong className="text-slate-800">{item.etaMinutes} min</strong> •{" "}
-                  {item.distanceKm} km
+              <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 pl-7">
+                <span className="truncate pr-2 text-[10px] text-slate-500">
+                  {item.fitReason.replace(/in\s+[\d.]+\s*km\s*/i, "")}
                 </span>
 
                 {activeIncident && !skipped && !dispatch.assignedAmbulanceId && (
                   <button
                     onClick={() => onSendAmbulanceRequest(ambulance.id)}
                     disabled={isPending}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 disabled:bg-amber-500 text-white text-[11px] font-semibold"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 disabled:bg-amber-500 text-white text-[11px] font-semibold shrink-0"
                   >
                     <Send className="w-3 h-3" />
                     <span>{isPending ? "Pending" : "Send Request"}</span>
                   </button>
                 )}
               </div>
-
-              <div className="mt-1 pl-6 text-[10px] text-slate-400">
-                {item.fitReason}
-              </div>
             </div>
           );
         })}
       </div>
 
-      {/* Hospital Request & Family Override Footer */}
-      {activeIncident && hospitalMatches.length > 0 && (
+      {/* Hospital Request & Override Footer (NO ETA/km shown) */}
+      {activeIncident && allHospitalOptions.length > 0 && (
         <div className="p-3 border-t border-slate-200 bg-slate-50 space-y-2">
           <div className="flex items-center justify-between text-[11px]">
             <span className="font-bold text-slate-800 flex items-center gap-1">
@@ -276,7 +279,7 @@ export function AmbulanceRanking({
 
           <div className="flex gap-1.5">
             <select
-              value={requestedOrAcceptedHospitalId || topHospital?.hospital.id || ""}
+              value={requestedOrAcceptedHospitalId || topHospital?.id || ""}
               onChange={(e) => {
                 if (dispatch.acceptedHospitalId) {
                   onFamilyOverrideHospital(e.target.value);
@@ -286,16 +289,16 @@ export function AmbulanceRanking({
               }}
               className="flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-[11px] font-medium text-slate-800"
             >
-              {hospitalMatches.map((m) => (
-                <option key={m.hospital.id} value={m.hospital.id}>
-                  {m.hospital.name} ({m.etaFromIncidentMinutes}m)
+              {allHospitalOptions.map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.name}
                 </option>
               ))}
             </select>
 
             {!requestedOrAcceptedHospitalId && topHospital && (
               <button
-                onClick={() => onSendHospitalRequest(topHospital.hospital.id)}
+                onClick={() => onSendHospitalRequest(topHospital.id)}
                 className="px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-semibold shrink-0"
               >
                 Send

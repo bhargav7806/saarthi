@@ -183,7 +183,6 @@ export default function HospitalPortalPage() {
     router.push("/login");
   };
 
-  const etaMin = activeAlert?.etaMinutes ?? 5;
   const progressPct = (() => {
     const st = assignedAmbulance?.status;
     const p = assignedAmbulance?.routeProgress ?? 0;
@@ -336,8 +335,10 @@ export default function HospitalPortalPage() {
                       ? `Ambulance ${assignedAmbulance.id} arrived at hospital!`
                       : assignedAmbulance?.status === "At Incident"
                       ? `Ambulance ${assignedAmbulance.id} loading patient at scene`
+                      : assignedAmbulance?.status === "Transporting"
+                      ? `Ambulance ${assignedAmbulance.id} transporting patient to hospital`
                       : assignedAmbulance
-                      ? `Ambulance ${assignedAmbulance.id} arriving in ${etaMin} mins`
+                      ? `Ambulance ${assignedAmbulance.id} is en route to scene`
                       : "Waiting for Ambulance Dispatch"}
                   </span>
                 </div>

@@ -166,42 +166,61 @@ export function LiveMap({
 
     const activeKeys = new Set<string>();
 
-    // Plot active/available ambulances cleanly (limit idle markers slightly or plot all 125 as clean dots + labels on active)
+    const hasMissionHighlight = Boolean(
+      assignedAmbulanceId || acceptedHospitalId || requestedHospitalId
+    );
+
+    // 1. Ambulance markers (assigned unit highlighted prominently)
     for (const amb of ambulances) {
       const key = `amb-${amb.id}`;
       activeKeys.add(key);
 
+      const isAssigned = amb.id === assignedAmbulanceId;
+      const isPending = amb.status === "Pending";
       const isActiveUnit =
-        amb.id === assignedAmbulanceId ||
-        amb.status === "Pending" ||
+        isAssigned ||
+        isPending ||
         amb.status === "En Route" ||
         amb.status === "At Incident" ||
         amb.status === "Transporting" ||
         amb.status === "Arrived at Hospital";
 
-      const ringColor =
-        amb.status === "Available"
-          ? "#16a34a"
-          : amb.status === "Pending"
-          ? "#f59e0b"
-          : isActiveUnit
-          ? "#2563eb"
-          : "#94a3b8";
+      const ringColor = isAssigned
+        ? "#1d4ed8"
+        : isPending
+        ? "#f59e0b"
+        : amb.status === "Available"
+        ? "#16a34a"
+        : "#94a3b8";
+
+      const size = isAssigned ? 40 : isPending ? 34 : 22;
+      const fontSize = isAssigned ? 18 : isPending ? 15 : 10;
+      const labelText = isAssigned
+        ? `${amb.callSign} • ASSIGNED (${amb.status})`
+        : isPending
+        ? `${amb.callSign} • PENDING`
+        : "";
 
       let marker = markersRef.current.get(key);
       if (!marker) {
         const el = document.createElement("div");
         el.innerHTML = `
-          <div style="display:flex;flex-direction:column;align-items:center;">
-            <div data-badge style="width:${isActiveUnit ? 32 : 22}px;height:${
-          isActiveUnit ? 32 : 22
-        }px;border-radius:9999px;background:#fff;border:2.5px solid ${ringColor};box-shadow:0 2px 6px rgba(0,0,0,0.22);display:flex;align-items:center;justify-content:center;font-size:${
-          isActiveUnit ? 14 : 10
-        }px;">
+          <div data-wrap style="display:flex;flex-direction:column;align-items:center;">
+            <div data-badge style="width:${size}px;height:${size}px;border-radius:9999px;background:#fff;border:3px solid ${ringColor};box-shadow:${
+          isAssigned
+            ? "0 0 0 6px rgba(37,99,235,0.28), 0 4px 12px rgba(0,0,0,0.3)"
+            : "0 2px 6px rgba(0,0,0,0.22)"
+        };display:flex;align-items:center;justify-content:center;font-size:${fontSize}px;">
               🚑
             </div>
+            <span data-alabel style="display:${
+              labelText ? "inline-block" : "none"
+            };margin-top:3px;padding:2px 7px;border-radius:9999px;background:${
+          isAssigned ? "#1d4ed8" : "#d97706"
+        };color:#fff;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);">${labelText}</span>
           </div>
         `;
+        el.style.zIndex = isAssigned ? "40" : isPending ? "30" : "1";
         marker = new maplibregl.Marker({ element: el })
           .setLngLat([amb.location.lng, amb.location.lat])
           .setPopup(
@@ -213,35 +232,71 @@ export function LiveMap({
         markersRef.current.set(key, marker);
       } else {
         marker.setLngLat([amb.location.lng, amb.location.lat]);
-        const badge = marker.getElement().querySelector("[data-badge]") as HTMLElement | null;
+        const root = marker.getElement();
+        root.style.zIndex = isAssigned ? "40" : isPending ? "30" : "1";
+        root.style.opacity = hasMissionHighlight && !isActiveUnit ? "0.65" : "1";
+
+        const badge = root.querySelector("[data-badge]") as HTMLElement | null;
         if (badge) {
           badge.style.borderColor = ringColor;
-          badge.style.width = `${isActiveUnit ? 32 : 22}px`;
-          badge.style.height = `${isActiveUnit ? 32 : 22}px`;
+          badge.style.width = `${size}px`;
+          badge.style.height = `${size}px`;
+          badge.style.fontSize = `${fontSize}px`;
+          badge.style.boxShadow = isAssigned
+            ? "0 0 0 6px rgba(37,99,235,0.28), 0 4px 12px rgba(0,0,0,0.3)"
+            : "0 2px 6px rgba(0,0,0,0.22)";
+        }
+
+        const alabel = root.querySelector("[data-alabel]") as HTMLElement | null;
+        if (alabel) {
+          alabel.style.display = labelText ? "inline-block" : "none";
+          alabel.style.background = isAssigned ? "#1d4ed8" : "#d97706";
+          alabel.textContent = labelText;
         }
       }
     }
 
+    // 2. Hospital markers (assigned/requested hospital highlighted prominently)
     for (const hosp of hospitals) {
       const key = `hosp-${hosp.id}`;
       activeKeys.add(key);
-      const isSelected =
-        hosp.id === acceptedHospitalId || hosp.id === requestedHospitalId;
+      const isAccepted = hosp.id === acceptedHospitalId;
+      const isRequested = !isAccepted && hosp.id === requestedHospitalId;
+      const isSelected = isAccepted || isRequested;
+
+      const hBg = isAccepted ? "#059669" : isRequested ? "#d97706" : "#f5f3ff";
+      const hColor = isSelected ? "#fff" : "#7c3aed";
+      const hBorder = isAccepted ? "#047857" : isRequested ? "#b45309" : "#8b5cf6";
+      const hSize = isSelected ? 38 : 24;
+      const shortHospName = hosp.name.split("(")[0].trim();
+      const hLabel = isAccepted
+        ? `${shortHospName} • ASSIGNED`
+        : isRequested
+        ? `${shortHospName} • REQUESTED`
+        : "";
 
       let marker = markersRef.current.get(key);
       if (!marker) {
         const el = document.createElement("div");
         el.innerHTML = `
-          <div data-hbadge style="width:${isSelected ? 32 : 24}px;height:${
-          isSelected ? 32 : 24
-        }px;border-radius:7px;background:${isSelected ? "#059669" : "#f5f3ff"};color:${
-          isSelected ? "#fff" : "#7c3aed"
-        };border:2px solid ${
-          isSelected ? "#047857" : "#8b5cf6"
-        };box-shadow:0 2px 6px rgba(0,0,0,0.18);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;">
-            H
+          <div style="display:flex;flex-direction:column;align-items:center;">
+            <div data-hbadge style="width:${hSize}px;height:${hSize}px;border-radius:8px;background:${hBg};color:${hColor};border:2.5px solid ${hBorder};box-shadow:${
+          isSelected
+            ? "0 0 0 6px rgba(5,150,105,0.28), 0 4px 12px rgba(0,0,0,0.3)"
+            : "0 2px 6px rgba(0,0,0,0.18)"
+        };display:flex;align-items:center;justify-content:center;font-weight:800;font-size:${
+          isSelected ? 15 : 12
+        }px;">
+              H
+            </div>
+            <span data-hlabel style="display:${
+              hLabel ? "inline-block" : "none"
+            };margin-top:3px;padding:2px 7px;border-radius:9999px;background:${
+          isAccepted ? "#059669" : "#d97706"
+        };color:#fff;font-size:10px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.25);">${hLabel}</span>
           </div>
         `;
+        el.style.zIndex = isSelected ? "35" : "2";
         marker = new maplibregl.Marker({ element: el })
           .setLngLat([hosp.location.lng, hosp.location.lat])
           .setPopup(
@@ -252,11 +307,28 @@ export function LiveMap({
           .addTo(map);
         markersRef.current.set(key, marker);
       } else {
-        const badge = marker.getElement().querySelector("[data-hbadge]") as HTMLElement | null;
+        const root = marker.getElement();
+        root.style.zIndex = isSelected ? "35" : "2";
+        root.style.opacity = hasMissionHighlight && !isSelected ? "0.7" : "1";
+
+        const badge = root.querySelector("[data-hbadge]") as HTMLElement | null;
         if (badge) {
-          badge.style.background = isSelected ? "#059669" : "#f5f3ff";
-          badge.style.color = isSelected ? "#fff" : "#7c3aed";
-          badge.style.borderColor = isSelected ? "#047857" : "#8b5cf6";
+          badge.style.width = `${hSize}px`;
+          badge.style.height = `${hSize}px`;
+          badge.style.fontSize = `${isSelected ? 15 : 12}px`;
+          badge.style.background = hBg;
+          badge.style.color = hColor;
+          badge.style.borderColor = hBorder;
+          badge.style.boxShadow = isSelected
+            ? "0 0 0 6px rgba(5,150,105,0.28), 0 4px 12px rgba(0,0,0,0.3)"
+            : "0 2px 6px rgba(0,0,0,0.18)";
+        }
+
+        const hlabel = root.querySelector("[data-hlabel]") as HTMLElement | null;
+        if (hlabel) {
+          hlabel.style.display = hLabel ? "inline-block" : "none";
+          hlabel.style.background = isAccepted ? "#059669" : "#d97706";
+          hlabel.textContent = hLabel;
         }
       }
     }

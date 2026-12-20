@@ -113,14 +113,18 @@ export function HospitalInfoView({
                           ? "bg-emerald-100 text-emerald-800"
                           : isRequested
                           ? "bg-amber-100 text-amber-800"
+                          : matchedIds.has(hospital.id)
+                          ? "bg-blue-50 text-blue-700"
                           : "bg-slate-100 text-slate-600"
                       }`}
                     >
                       {isAccepted
-                        ? "Accepted"
+                        ? "Assigned (Accepted)"
                         : isRequested
                         ? "Request Sent"
-                        : `${match.etaFromIncidentMinutes}m ETA`}
+                        : matchedIds.has(hospital.id)
+                        ? "Capable Match"
+                        : "Standby"}
                     </span>
                   )}
                 </div>

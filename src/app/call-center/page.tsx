@@ -16,6 +16,7 @@ import { CallLogsView } from "@/components/CallLogsView";
 import { FleetView } from "@/components/FleetView";
 import { HospitalInfoView } from "@/components/HospitalInfoView";
 import { LiveMap } from "@/components/LiveMap";
+import { LiveTranscriptPopup } from "@/components/LiveTranscriptPopup";
 import { Sidebar, type NavTab } from "@/components/Sidebar";
 import { TrafficAlertsView } from "@/components/TrafficAlertsView";
 import { useSaarthiSocket } from "@/hooks/useSaarthiSocket";
@@ -277,11 +278,17 @@ export default function CallCenterPage() {
                 onToggleFullscreen={toggleFullscreenMap}
                 onSetIncidentLocation={setIncidentLocation}
               />
+              <LiveTranscriptPopup
+                callStatus={callStatus}
+                liveTranscript={liveTranscript}
+                activeIncident={snapshot.activeIncident}
+              />
             </main>
 
             {!fullscreenMap && (
               <AmbulanceRanking
                 ambulances={snapshot.ambulances}
+                hospitals={snapshot.hospitals}
                 rankedAmbulances={snapshot.rankedAmbulances}
                 hospitalMatches={snapshot.hospitalMatches}
                 dispatch={snapshot.dispatch}

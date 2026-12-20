@@ -56,11 +56,9 @@ export function TrafficAlertsView({
 
                   <span className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-xs font-semibold flex items-center gap-1">
                     <Navigation className="w-3.5 h-3.5" />
-                    ETA:{" "}
                     {alert.usingAlternativeRoute
-                      ? alert.alternativeEtaMinutes
-                      : alert.etaMinutes}{" "}
-                    min
+                      ? "Alternative Route Active"
+                      : "Corridor Monitored"}
                   </span>
                 </div>
 
