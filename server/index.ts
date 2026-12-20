@@ -524,11 +524,18 @@ async function startServer() {
         if (existing) {
           existing.recordingUrl = `/api/recordings/${targetId}`;
           existing.recordingMimeType = mimeType;
-          if (!existing.transcript.trim() || existing.transcript === "Recorded voice call") {
-            const whisper = await transcribeAudioBufferWithOpenAI(audioBuf, mimeType);
-            if (whisper?.text) {
-              existing.transcript = whisper.text;
-              await updateLiveCallTriage(whisper.text);
+          if (
+            !existing.transcript.trim() ||
+            existing.transcript.trim().length < 15 ||
+            existing.transcript === "Recorded voice call"
+          ) {
+            const transcribed = await transcribeAudioBufferWithOpenAI(
+              audioBuf,
+              mimeType
+            );
+            if (transcribed?.text) {
+              existing.transcript = transcribed.text;
+              await updateLiveCallTriage(transcribed.text);
             }
           }
           await saveCallLogAndAudio(existing, audioBuf);

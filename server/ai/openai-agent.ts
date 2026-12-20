@@ -19,11 +19,23 @@ export interface ExtractedTriage {
   source: "openai" | "fallback";
 }
 
+const DEFAULT_TRIAGE_MODEL = "gpt-6-luna-healthcare";
+
 function getOpenAiClient(): OpenAI | null {
   ensureEnvLoaded();
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) return null;
   return new OpenAI({ apiKey });
+}
+
+function getPreferredChatModel(): string {
+  ensureEnvLoaded();
+  const configured = process.env.OPENAI_MODEL?.trim();
+  // Never use legacy gpt-4* models; upgrade automatically to GPT-6/5 series
+  if (!configured || configured.toLowerCase().startsWith("gpt-4")) {
+    return DEFAULT_TRIAGE_MODEL;
+  }
+  return configured;
 }
 
 const TRIAGE_SYSTEM_PROMPT = `You are Saarthi, an ultra-fast emergency dispatch AI agent in Ahmedabad, India.
@@ -46,7 +58,7 @@ Strict Rules:
 - First-aid / Rapid Stabilization needed -> "MFR"
 - Non-emergency Transfer between hospitals/home -> "PTV"`;
 
-/** Transcribes spoken audio buffer using OpenAI Whisper (supports all languages). */
+/** Transcribes spoken audio buffer using gpt-transcribe (with whisper-1 fallback) across all languages. */
 export async function transcribeAudioBufferWithOpenAI(
   buffer: Buffer,
   mimeType = "audio/webm"
@@ -54,12 +66,26 @@ export async function transcribeAudioBufferWithOpenAI(
   const client = getOpenAiClient();
   if (!client || buffer.length < 400) return null;
 
+  const ext = mimeType.includes("wav")
+    ? "wav"
+    : mimeType.includes("mp4")
+    ? "m4a"
+    : "webm";
+
   try {
-    const ext = mimeType.includes("wav")
-      ? "wav"
-      : mimeType.includes("mp4")
-      ? "m4a"
-      : "webm";
+    const file = await toFile(buffer, `call.${ext}`, { type: mimeType });
+    const res = await client.audio.transcriptions.create({
+      file,
+      model: "gpt-transcribe",
+    });
+    if (res.text?.trim()) {
+      return { text: res.text.trim(), language: "Auto-Detected" };
+    }
+  } catch {
+    // Fall back to whisper-1 if gpt-transcribe rejects format
+  }
+
+  try {
     const file = await toFile(buffer, `call.${ext}`, { type: mimeType });
     const res = await client.audio.transcriptions.create({
       file,
@@ -71,26 +97,25 @@ export async function transcribeAudioBufferWithOpenAI(
       language: (res as { language?: string }).language,
     };
   } catch (err) {
-    console.warn("[OpenAI Whisper] Fallback:", (err as Error).message);
+    console.warn("[OpenAI Audio] Transcription fallback:", (err as Error).message);
     return null;
   }
 }
 
 /**
- * Continuously analyzes live caller transcript during the call so ambulance & hospital
- * rankings update in real time and are ready with zero delay at hang-up.
+ * Continuously analyzes live caller transcript during the call using GPT-6/GPT-5
+ * so ambulance & hospital rankings update in real time with zero delay at hang-up.
  */
 export async function analyzeLiveSpeechWithAgent(
   transcript: string
 ): Promise<ExtractedTriage> {
   const client = getOpenAiClient();
-  const model = process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini";
+  const model = getPreferredChatModel();
 
   if (client && transcript.trim().length > 3) {
     try {
       const completion = await client.chat.completions.create({
         model,
-        temperature: 0.1,
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: TRIAGE_SYSTEM_PROMPT },
@@ -119,7 +144,7 @@ export async function analyzeLiveSpeechWithAgent(
   return fallbackExtractTriage(transcript);
 }
 
-/** Uses OpenAI (or static analyzer fallback) to generate traffic & alternative route advice. */
+/** Uses GPT-6/GPT-5 (or static analyzer fallback) to generate traffic & alternative route advice. */
 export async function generateTrafficAdviceWithAgent(params: {
   ambulanceId: string;
   zone: TrafficSignalZone | null;
@@ -134,13 +159,12 @@ export async function generateTrafficAdviceWithAgent(params: {
   }
 
   const client = getOpenAiClient();
-  const model = process.env.OPENAI_MODEL?.trim() || "gpt-4o-mini";
+  const model = getPreferredChatModel();
 
   if (client) {
     try {
       const completion = await client.chat.completions.create({
         model,
-        temperature: 0.2,
         response_format: { type: "json_object" },
         messages: [
           {
@@ -228,7 +252,6 @@ function fallbackExtractTriage(transcript: string): ExtractedTriage {
   const countMatch = text.match(/(\d+)\s*(people|person|patient|log|jan|vyakti)/);
   const patientCount = countMatch ? Math.max(1, Number(countMatch[1])) : 1;
 
-  // Dynamic place phrase extraction (no fixed/hardcoded landmark list)
   const phraseMatch = transcript.match(
     /(?:near|at|in|on|opposite|opp\.?|paase|ke paas|mein)\s+([A-Za-z0-9\s,'-]{3,55}?)(?=\s+(?:and|with|where|there|\d+|patient|people|injured|please|is|has|are)\b|[,.!?]|$)/i
   );

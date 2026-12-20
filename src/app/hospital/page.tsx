@@ -21,6 +21,7 @@ export default function HospitalPortalPage() {
   const router = useRouter();
   const { snapshot, connected, hospitalRespond } = useSaarthiSocket();
   const [hospitalId, setHospitalId] = useState("AMD-HOSP-001");
+  const [autoFollowAssigned, setAutoFollowAssigned] = useState(true);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -28,6 +29,13 @@ export default function HospitalPortalPage() {
   const hospMarkerRef = useRef<maplibregl.Marker | null>(null);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const qHosp = params.get("hospitalId");
+    if (qHosp) {
+      setHospitalId(qHosp);
+      return;
+    }
+
     fetch("/api/auth/me")
       .then((r) => r.json())
       .then((d: { user?: { role?: string; entityId?: string } | null }) => {
@@ -37,6 +45,25 @@ export default function HospitalPortalPage() {
       })
       .catch(() => {});
   }, []);
+
+  // Directly redirect / switch to whichever hospital is assigned (or changed by ambulance side!)
+  const activeAssignedOrRequestedId =
+    snapshot?.dispatch?.acceptedHospitalId ||
+    snapshot?.dispatch?.requestedHospitalId ||
+    null;
+
+  useEffect(() => {
+    if (
+      autoFollowAssigned &&
+      activeAssignedOrRequestedId &&
+      activeAssignedOrRequestedId !== hospitalId
+    ) {
+      setHospitalId(activeAssignedOrRequestedId);
+      router.replace(
+        `/hospital?hospitalId=${encodeURIComponent(activeAssignedOrRequestedId)}`
+      );
+    }
+  }, [autoFollowAssigned, activeAssignedOrRequestedId, hospitalId, router]);
 
   const currentHospital = snapshot?.hospitals.find((h) => h.id === hospitalId);
   const activeIncident = snapshot?.activeIncident ?? null;
@@ -213,10 +240,28 @@ export default function HospitalPortalPage() {
         </div>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setAutoFollowAssigned((v) => !v)}
+            className={`px-2.5 py-1 rounded-lg border text-[11px] font-semibold ${
+              autoFollowAssigned
+                ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                : "bg-slate-100 border-slate-200 text-slate-600"
+            }`}
+            title="Automatically redirect to the currently assigned hospital (and follow ambulance-side hospital changes)"
+          >
+            {autoFollowAssigned ? "● Auto-Redirect: ON" : "Auto-Redirect: OFF"}
+          </button>
+
           {snapshot && (
             <select
               value={hospitalId}
-              onChange={(e) => setHospitalId(e.target.value)}
+              onChange={(e) => {
+                setHospitalId(e.target.value);
+                router.replace(
+                  `/hospital?hospitalId=${encodeURIComponent(e.target.value)}`
+                );
+              }}
               className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700"
             >
               {snapshot.hospitals.map((h) => (

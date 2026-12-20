@@ -40,6 +40,7 @@ export function useSaarthiSocket() {
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const speechRecRef = useRef<SpeechRecognitionObj | null>(null);
   const transcriptRef = useRef("");
+  const committedTranscriptRef = useRef("");
   const isRecordingRef = useRef(false);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -88,6 +89,7 @@ export function useSaarthiSocket() {
     setMicNotice(null);
     setLiveTranscript("");
     transcriptRef.current = "";
+    committedTranscriptRef.current = "";
     recordedChunksRef.current = [];
 
     sendAction("start_mic_call");
@@ -139,23 +141,49 @@ export function useSaarthiSocket() {
       rec.continuous = true;
       rec.interimResults = true;
       rec.lang = "en-IN";
+      let sessionLatest = "";
       rec.onresult = (event) => {
-        let combined = "";
+        let sessionFinal = "";
+        let sessionInterim = "";
         for (let i = 0; i < event.results.length; i++) {
-          combined += event.results[i][0].transcript + " ";
+          const piece = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            sessionFinal += piece + " ";
+          } else {
+            sessionInterim += piece + " ";
+          }
         }
-        const cleaned = combined.trim();
-        transcriptRef.current = cleaned;
-        setLiveTranscript(cleaned);
-        if (cleaned.length > 5) {
-          sendAction("live_transcript_update", { transcript: cleaned });
+        sessionLatest = (sessionFinal + sessionInterim).trim();
+        const combined = [committedTranscriptRef.current, sessionLatest]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+
+        transcriptRef.current = combined;
+        setLiveTranscript(combined);
+
+        if (combined.length > 5) {
+          if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+          debounceTimerRef.current = setTimeout(() => {
+            sendAction("live_transcript_update", { transcript: combined });
+          }, 450);
         }
       };
       rec.onerror = () => {
         // Keep audio recorder running even if browser speech recognition errors
       };
       (rec as unknown as { onend?: () => void }).onend = () => {
-        // Auto-restart speech recognition if user pauses briefly while still in call
+        // Preserve previous session words across brief pauses before restarting
+        if (sessionLatest) {
+          committedTranscriptRef.current = [
+            committedTranscriptRef.current,
+            sessionLatest,
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .trim();
+          sessionLatest = "";
+        }
         if (isRecordingRef.current && speechRecRef.current === rec) {
           try {
             rec.start();
@@ -292,6 +320,7 @@ export function useSaarthiSocket() {
   const resetSimulation = useCallback(() => {
     setLiveTranscript("");
     transcriptRef.current = "";
+    committedTranscriptRef.current = "";
     sendAction("reset_simulation");
   }, [sendAction]);
 
